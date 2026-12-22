@@ -4,7 +4,7 @@ const at=p=>new URL(p,import.meta.url).href,PART=30e6;
 // Sizes catch a cut-off download before it is kept. The revision pins the exact files.
 const MODELS={base:{rev:'608c49e61301901684bc36cac8f74b95ff6b5a8e',enc:23159167,dec:53712708},small:{rev:'65caa70f294b46e1c33ff820aae6b16d048ab818',enc:92240498,dec:156795750}};
 Object.assign(env,{useBrowserCache:false,useWasmCache:false,allowLocalModels:false});
-Object.assign(env.backends.onnx.wasm,{wasmPaths:{mjs:at('lib/ort.mjs'),wasm:at('lib/ort.wasm')},numThreads:self.crossOriginIsolated?Math.min(4,navigator.hardwareConcurrency||1):1});
+Object.assign(env.backends.onnx.wasm,{wasmPaths:{mjs:at('lib/ort.js'),wasm:at('lib/ort.wasm')},numThreads:self.crossOriginIsolated?Math.min(4,navigator.hardwareConcurrency||1):1});
 const db=new Promise((ok,no)=>{const r=indexedDB.open('snip-speech',1);r.onupgradeneeded=()=>r.result.createObjectStore('files');r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)});db.catch(()=>{});
 const kept=async(mode,f)=>{const q=f((await db).transaction('files',mode).objectStore('files'));return new Promise((ok,no)=>{q.onsuccess=()=>ok(q.result);q.onerror=()=>no(q.error)})};
 let local,sums;

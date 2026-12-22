@@ -1,7 +1,7 @@
 // Real-browser check of automatic subtitles with the real speech model. Needs playwright, ffmpeg, curl. Run: node test-speech.js
 // The first run downloads 77 MB and a public-domain speech to ~/.cache/snip-test.
 const {chromium}=require('playwright'),{execFileSync:x}=require('child_process'),assert=require('assert'),fs=require('fs'),os=require('os'),path=require('path'),http=require('http');
-const C=process.env.SNIP_CACHE||path.join(os.homedir(),'.cache/snip-test'),HF='https://huggingface.co/',type={'.html':'text/html','.js':'text/javascript','.mjs':'text/javascript','.wasm':'application/wasm'};
+const C=process.env.SNIP_CACHE||path.join(os.homedir(),'.cache/snip-test'),HF='https://huggingface.co/',type={'.html':'text/html','.js':'text/javascript','.wasm':'application/wasm'};
 const get=(url,name)=>{const f=path.join(C,name);if(!fs.existsSync(f)){fs.mkdirSync(path.dirname(f),{recursive:true});x('curl',['-sfL','-o',f+'.part',HF+url]);fs.renameSync(f+'.part',f)}return f};
 (async()=>{
   const d=fs.mkdtempSync(path.join(os.tmpdir(),'snip-')),f=n=>path.join(d,n),errs=[],ff=(...a)=>x('ffmpeg',['-v','error','-y',...a]);let asked=0,cut=true;
@@ -26,6 +26,6 @@ const get=(url,name)=>{const f=path.join(C,name);if(!fs.existsSync(f)){fs.mkdirS
   const a=await at(3.9),c=await at(5.6);assert(a>0&&c>a+.03,`lit word ${a} ${c}`);if(process.env.SHOT)await p.screenshot({path:process.env.SHOT+'subs.png'});
   // one undo removes them all; the style can be changed for all at once
   await p.keyboard.press('Control+z');assert.equal((await subs()).length,0);await p.keyboard.press('Control+Shift+z');assert.equal((await subs()).length,l.length);
-  await p.keyboard.press('Control+a');await p.locator('#p-text').fill('Corrected');assert.equal((await subs()).filter(c=>c.text==='Corrected').length,1,'only one text changes');
+  await p.locator('.clip.text').nth(1).click();await p.locator('.clip.text').nth(0).click({modifiers:['Shift']});assert((await p.textContent('#props')).includes('2 clips selected'));await p.locator('#p-text').fill('Corrected');assert.equal((await subs()).filter(c=>c.text==='Corrected').length,1,'only one text changes');
   assert.deepEqual(errs,[]);console.log('ok speech',l.length,all.slice(0,60));await b.close();srv.close();fs.rmSync(d,{recursive:true})
 })().catch(e=>{console.error(e);process.exit(1)});
