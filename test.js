@@ -27,7 +27,7 @@ const {chromium}=require('playwright'),{execFileSync:x,spawnSync}=require('child
   await p.locator('.add').nth(1).dragTo(p.locator('.lane').nth(1),{targetPosition:{x:2,y:20}});
   await p.click('#home');await p.keyboard.press('Shift+ArrowRight');await p.waitForTimeout(700);
   let c=await px(.05,.5);assert(c[1]>170&&c[0]<60&&c[2]<60,'green shown '+c);
-  await p.check('#p-key');await p.waitForTimeout(400);
+  await p.click('#props nav button:text-is("Colour")');await p.check('#p-key');await p.waitForTimeout(400);
   c=await px(.05,.5);assert(!(c[1]>170&&c[0]<60&&c[2]<60),'green removed '+c);c=await px(.5,.5);assert(c[0]>180&&c[1]<80,'red kept '+c);
   if(process.env.SHOT)await p.screenshot({path:process.env.SHOT+'2.png'});
   // reload restores
