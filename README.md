@@ -20,6 +20,8 @@ A small video editor. Rust desktop app (Tauri) with the editor in `ui/index.html
 - Edit by text: write out the speech, select words, cut them, and the video follows
 - Remove or blur the background behind people without a green screen; make a wide video vertical with the person kept in view; stabilise shaky video; speed ramps
 - Six templates that build a whole video from your files, and twelve sound effects
+- Colour tables (`.cube`), match the colours of the clip before, red-green-blue scopes; soft masks
+- Put a title behind a person; cut clips to the beat; even out loudness (-16 LUFS); voice effects; record camera or screen
 - Export: MP4 up to 4K 60 fps, M4A sound, SRT subtitles, PNG frame, whole timeline or a range; wide, vertical, square and portrait
 
 **Limits:** the finished file is held in memory before saving, so very long 4K exports can fail. MP4 uses H.264 when the system can encode it, otherwise HEVC, AV1 or VP9.
@@ -40,6 +42,6 @@ The app reads `latest.json` from this repository's latest release without signin
     cd src-tauri && cargo test     # file writer
     node test.js                   # preview and export, needs playwright and ffmpeg
     node test-tools.js             # editing tools, needs the same
-    node test-studio.js            # ramps, background, vertical, stabilise, templates, edit by text; downloads two pictures once
+    node test-studio.js            # the bigger tools; downloads two pictures once; add part names to run only those
     node test-speech.js            # automatic subtitles, downloads the speech model once
     node test-smart.js             # smart tools, needs the same
