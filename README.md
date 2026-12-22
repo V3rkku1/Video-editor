@@ -6,15 +6,31 @@ A small video editor. Rust desktop app (Tauri) with the editor in `ui/index.html
 
 **Try it without the app:** open `ui/index.html` in Chrome or Edge.
 
-**Features:** five lanes, trim, split, snapping, undo, autosave. Twelve transitions for entering and leaving (overlap two clips on a lane to join them). Movement such as slow zoom, drift, shake, pulse and spin. Motion blur for moving clips and titles, and for motion inside footage. Titles, colour controls and looks, glow, grain, glitch and other effects, green screen, blend modes, speed with pitch kept, volume and fades. Wide, vertical, square and portrait. MP4 export up to 4K 60 fps.
+**Features**
+
+- Edit: trim, split, multi-select, copy and paste, snapping, markers, extra lanes, undo, autosave, project files
+- Clips: crop, flip, turn, speed with pitch kept, reverse, freeze frame, detach sound, green screen, blend modes
+- Motion: keyframes, twelve transitions, movement presets, motion blur for clips and for motion inside footage
+- Add: titles with styles and typing, shapes, voice recording, SRT and VTT subtitles
+- Look: colour controls, ready-made looks, glow, grain, glitch and other effects; dark, light or system theme
+- Sound: volume, fades, bass, treble, left-right, clear voice
+- Export: MP4 up to 4K 60 fps, M4A sound, SRT subtitles, PNG frame; wide, vertical, square and portrait
 
 **Limits:** the finished file is held in memory before saving, so very long 4K exports can fail. MP4 uses H.264 when the system can encode it, otherwise HEVC, AV1 or VP9.
 
 `ui/lib` holds [Mediabunny](https://mediabunny.dev) 1.66.8 and its AAC encoder, unmodified (MPL-2.0; the encoder contains FFmpeg code under LGPL 2.1).
+
+## Release and updates
+
+1. Once: add the update signing key as the Actions secret `TAURI_SIGNING_PRIVATE_KEY`. Without it, installers still build but contain no updates. Keep a backup: installed apps only accept updates signed with this key.
+2. Set `version` in `src-tauri/tauri.conf.json`, then push the matching tag, such as `v0.2.0`.
+
+The app reads `latest.json` from this repository's latest release without signing in, so updates only work while the repository is public. On Linux, only the AppImage updates itself.
 
 ## Develop
 
     npx @tauri-apps/cli@2 dev      # run the app (Linux needs libwebkit2gtk-4.1-dev)
     npx @tauri-apps/cli@2 build    # installers
     cd src-tauri && cargo test     # file writer
-    node test.js                   # editor, needs playwright and ffmpeg
+    node test.js                   # preview and export, needs playwright and ffmpeg
+    node test-tools.js             # editing tools, needs the same

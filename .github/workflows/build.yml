@@ -4,28 +4,52 @@ on:
     tags: ["v*"]
 permissions:
   contents: write
+defaults:
+  run:
+    shell: bash
+env:
+  GH_TOKEN: ${{ github.token }}
+  GH_REPO: ${{ github.repository }}
+  TAG: ${{ github.ref_name }}
 jobs:
+  draft:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Tag must match the app version, or updates would loop
+        run: test "$TAG" = "v$(jq -r .version src-tauri/tauri.conf.json)"
+      - run: gh release create "$TAG" --draft --title "Snip $TAG" --notes "Not code-signed by Apple or Microsoft, so both warn on first launch."
   app:
+    needs: draft
     strategy:
-      fail-fast: false
       matrix:
         include:
-          - { os: macos-latest, args: --target universal-apple-darwin --bundles dmg }
-          - { os: windows-latest, args: --bundles nsis }
+          - { os: macos-latest, args: "--target universal-apple-darwin --bundles app,dmg" }
+          - { os: windows-latest, args: "--bundles nsis" }
           - { os: ubuntu-24.04, args: "--bundles deb,appimage" }
     runs-on: ${{ matrix.os }}
-    defaults:
-      run:
-        shell: bash
+    env:
+      TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+      TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ""
     steps:
       - uses: actions/checkout@v4
       - if: runner.os == 'Linux'
         run: sudo apt-get update && sudo apt-get install -y libwebkit2gtk-4.1-dev librsvg2-dev xdg-utils
       - if: runner.os == 'macOS'
         run: rustup target add aarch64-apple-darwin x86_64-apple-darwin
-      - run: npx -y @tauri-apps/cli@2 build ${{ matrix.args }}
-      - env:
-          GH_TOKEN: ${{ github.token }}
+      - name: Build, with update files when the signing key is set
         run: |
-          gh release create "$GITHUB_REF_NAME" --title "Snip $GITHUB_REF_NAME" --notes "Not code-signed: macOS and Windows warn on first launch." || true
-          find src-tauri/target -path '*bundle*' \( -name '*.dmg' -o -name '*-setup.exe' -o -name '*.deb' -o -name '*.AppImage' \) -print0 | xargs -0 gh release upload "$GITHUB_REF_NAME"
+          signed=$([ -n "$TAURI_SIGNING_PRIVATE_KEY" ] && echo true || echo false)
+          echo "{\"bundle\":{\"createUpdaterArtifacts\":$signed}}" > updater.json
+          npx -y @tauri-apps/cli@2 build ${{ matrix.args }} --config updater.json
+      - run: |
+          find src-tauri/target -path '*bundle*' -type f \( -name '*.dmg' -o -name '*-setup.exe' -o -name '*.deb' -o -name '*.AppImage' -o -name '*.app.tar.gz' -o -name '*.sig' \) -print0 | xargs -0 gh release upload "$TAG"
+  publish:
+    needs: app
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          mkdir sig && (gh release download "$TAG" --pattern '*.sig' --dir sig || true)
+          if [ -n "$(ls sig)" ]; then node .github/latest.js "$TAG" sig > latest.json && gh release upload "$TAG" latest.json; fi
+          gh release edit "$TAG" --draft=false --latest

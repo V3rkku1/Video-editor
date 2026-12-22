@@ -13,7 +13,7 @@ const {chromium}=require('playwright'),{execFileSync:x,spawnSync}=require('child
   await p.goto('file://'+path.join(__dirname,'ui/index.html'));
   await p.waitForFunction(()=>document.querySelectorAll('.clip').length===3);
   if(process.env.SHOT)await p.screenshot({path:process.env.SHOT+'1.png'});
-  await p.click('#fresh');await p.click('#dlgNew [value=go]');await p.waitForFunction(()=>!document.querySelector('.clip'));
+  await p.click('#more');await p.click('#fresh');await p.click('#dlgNew [value=go]');await p.waitForFunction(()=>!document.querySelector('.clip'));
   await p.setInputFiles('#file',[f('a.webm'),f('bad.mp4')]);
   await p.waitForFunction(()=>document.querySelectorAll('.clip').length===1);
   assert.match(await p.textContent('#toast'),/Cannot read bad.mp4/);
@@ -39,7 +39,7 @@ const {chromium}=require('playwright'),{execFileSync:x,spawnSync}=require('child
   const probe=o=>JSON.parse(x('ffprobe',['-v','error','-count_frames','-show_entries','stream=codec_name,width,height,nb_read_frames,duration','-of','json',o])).streams;
   const stat=(o,k)=>+spawnSync('ffmpeg',['-i',o,'-af','atrim=0.5:1.5,astats=metadata=0','-f','null','-']).stderr.toString().match(new RegExp(k+': (\\S+)'))[1];
   const set=(id,v)=>p.evaluate(([id,v])=>{const e=document.getElementById(id);e.value=v;for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))},[id,v]);
-  const fresh=async(...files)=>{await p.click('#fresh');await p.click('#dlgNew [value=go]');await p.waitForFunction(()=>!document.querySelector('.clip'));await p.setInputFiles('#file',files);await p.waitForSelector('.clip')};
+  const fresh=async(...files)=>{await p.click('#more');await p.click('#fresh');await p.click('#dlgNew [value=go]');await p.waitForFunction(()=>!document.querySelector('.clip'));await p.setInputFiles('#file',files);await p.waitForSelector('.clip')};
   const out=await save(),[v,a]=probe(out);
   assert.deepEqual([v.codec_name,v.width,v.height,v.nb_read_frames,a.codec_name],['h264',1280,720,'90','aac']);
   assert(Math.abs(a.duration-3)<.1,'sound length '+a.duration);assert(stat(out,'Peak level dB')>-30,'has sound');
