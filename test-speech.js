@@ -27,5 +27,5 @@ const get=(url,name)=>{const f=path.join(C,name);if(!fs.existsSync(f)){fs.mkdirS
   // one undo removes them all; the style can be changed for all at once
   await p.keyboard.press('Control+z');assert.equal((await subs()).length,0);await p.keyboard.press('Control+Shift+z');assert.equal((await subs()).length,l.length);
   await p.locator('.clip.text').nth(1).click();await p.locator('.clip.text').nth(0).click({modifiers:['Shift']});assert((await p.textContent('#props')).includes('2 clips selected'));await p.locator('#p-text').fill('Corrected');assert.equal((await subs()).filter(c=>c.text==='Corrected').length,1,'only one text changes');
-  assert.deepEqual(errs,[]);console.log('ok speech',l.length,all.slice(0,60));await b.close();srv.close();fs.rmSync(d,{recursive:true})
+  assert.deepEqual(errs,[]);await p.click('#rail [data-p=words]');assert(await p.locator('#script span').count()>5,'words in Edit by text');console.log('ok speech',l.length,all.slice(0,60));await b.close();srv.close();fs.rmSync(d,{recursive:true})
 })().catch(e=>{console.error(e);process.exit(1)});

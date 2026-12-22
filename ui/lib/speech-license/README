@@ -1,3 +1,6 @@
 transformers.js 4.3.2 (Apache-2.0): dist/transformers.min.js, unchanged.
 ort.js (was .mjs), ort.wasm: onnxruntime-web 1.31.0-dev.20260914-8d85527a0 (MIT), ort-wasm-simd-threaded.*, unchanged.
 Speech model, downloaded on first use: onnx-community/whisper-{base,small}_timestamped, from OpenAI Whisper (MIT).
+ort.api.js: dist/ort.wasm.min.mjs of the same onnxruntime-web version (MIT), unchanged.
+person.onnx: MediaPipe selfie segmentation (Apache-2.0), onnx-community/mediapipe_selfie_segmentation at be49485c8e027524be38591817fc5cd31bd9d00e, unchanged.
+person-fine.onnx: MODNet (Apache-2.0), Xenova/modnet at fa2fa546052fba4c08921230a26cc69a333fca12, onnx/model_fp16.onnx, unchanged.
