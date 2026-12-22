@@ -484,6 +484,7 @@ async function track(){const c=clip();if(!c||t<c.start||t>=end(c))return toast('
   else{frame();if(lost)toast('Could not find the object. Fit the shape closely around something with clear detail.')}}
 // Auto subtitles: speech.js listens to one stretch of talk at a time and returns timed words
 $('subLang').innerHTML+='af am ar as az ba be bg bn bo br bs ca cs cy da de el en es et eu fa fi fo fr gl gu ha he hi hr ht hu hy id is it ja ka kk km kn ko la lb ln lo lt lv mg mi mk ml mn mr ms mt my ne nl nn no oc pa pl ps pt ro ru sa sd si sk sl sn so sq sr su sv sw ta te tg th tk tl tr tt uk ur uz vi yi yo zh'.split(' ').map(c=>[new Intl.DisplayNames('en',{type:'language'}).of(c),c]).sort().map(([n,c])=>`<option value="${c}">${n}</option>`).join('');
+if(!desk)$('subModel').innerHTML='<option value="base">Fast (77 MB)</option>'; // the online copy has no room for the bigger model
 const talkers=()=>{const ok=c=>timed(c)&&levels(c)?.some(v=>v>.01),on=S.clips.filter(c=>!S.off.includes(c.lane)&&c.vol>0&&ok(c)),mine=chosen().filter(ok);return mine.length?mine:on.some(c=>c.type==='video')?on.filter(c=>c.type==='video'):on};
 // Stretches of at most 28 seconds, cut at the quietest moment, with silence left out
 function stretches(c){const l=levels(c),line=talkLine(l),out=[];for(let i=0;i<l.length;){while(i<l.length&&l[i]<=line)i++;if(i>=l.length)break;const a=Math.max(0,i-15);let b=Math.min(l.length,a+28*PK);
