@@ -284,19 +284,21 @@ $('props').onclick=e=>{const c=clip(),d=e.target.dataset;if(d.look)Object.assign
 // Export
 // shortcut: records in real time, switch to WebCodecs plus an MP4 muxer when faster-than-playback export matters
 async function exportVideo(){
+  if(desk&&/Linux/.test(navigator.userAgent))return toast('The Linux app cannot export reliably. Open ui/index.html in Chrome or Firefox to export.'); // WebKitGTK writes corrupt MP4
   if(!self.MediaRecorder||!cv.captureStream)return toast('This browser cannot export video. Use a current Chrome, Edge, Firefox or Safari.');
   const type=['video/mp4;codecs=avc1.640033,mp4a.40.2','video/mp4;codecs=avc1.42E01E,mp4a.40.2','video/webm;codecs=vp9,opus','video/webm','video/mp4'].find(x=>MediaRecorder.isTypeSupported(x)),h=+$('res').value,fps=+$('fps').value;
   if(playing)stop();sel=null;all();audio();await ac.resume();speakers.gain.value=0;shape(h);seek(0);$('prog').value=0;$('busyText').textContent='Getting ready';$('dlgBusy').showModal();
   const chunks=[];let cancelled=false,error=null,finish;const done=new Promise(r=>finish=r);let r;
   try{
     for(let i=0;i<100&&[...els].some(([id,e])=>active(S.clips.find(c=>c.id===id))&&(e.el.readyState<2||e.el.seeking));i++)await new Promise(r=>setTimeout(r,100));
-    r=new MediaRecorder(new MediaStream([...cv.captureStream(fps).getVideoTracks(),...tape.stream.getAudioTracks()]),{mimeType:type,videoBitsPerSecond:h*h*(16/9)*fps*.15,audioBitsPerSecond:192000});
+    r=new MediaRecorder(new MediaStream([...cv.captureStream(fps).getVideoTracks(),...(S.clips.some(timed)?tape.stream.getAudioTracks():[])]),{mimeType:type,videoBitsPerSecond:h*h*(16/9)*fps*.15,audioBitsPerSecond:192000});
     r.ondataavailable=e=>e.data.size&&chunks.push(e.data);r.onerror=e=>{error=e.error;finish()};
     rec={r,done:finish};$('stopExport').onclick=()=>{cancelled=true;finish()};
     r.start(1000);await play();await done;
     if(r.state!=='inactive'){const s=new Promise(k=>r.onstop=k);r.stop();await s}
   }catch(e){error=e}
   rec=null;stop();speakers.gain.value=1;shape();$('dlgBusy').close();seek(0);
+  if(!error&&!cancelled&&chunks.reduce((n,c)=>n+c.size,0)<4096)error=Error('the system recorded no frames');
   if(error)return toast(`Export failed: ${error.message||error.name}. Try a smaller size.`);if(cancelled)return;
   const blob=new Blob(chunks,{type:type.split(';')[0]}),name='my-video.'+(type.includes('mp4')?'mp4':'webm');
   URL.revokeObjectURL($('result').src);$('result').src=URL.createObjectURL(blob);

@@ -1,9 +1,9 @@
 name: build
 on:
   push:
-  workflow_dispatch:
+    tags: ["v*"]
 permissions:
-  contents: read
+  contents: write
 jobs:
   app:
     strategy:
@@ -12,21 +12,17 @@ jobs:
         include:
           - { os: macos-latest, args: --target universal-apple-darwin --bundles dmg }
           - { os: windows-latest, args: --bundles nsis }
-          - { os: ubuntu-24.04, args: "--bundles deb,appimage" }
     runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        shell: bash
     steps:
       - uses: actions/checkout@v4
-      - if: runner.os == 'Linux'
-        run: sudo apt-get update && sudo apt-get install -y libwebkit2gtk-4.1-dev librsvg2-dev xdg-utils
       - if: runner.os == 'macOS'
         run: rustup target add aarch64-apple-darwin x86_64-apple-darwin
       - run: npx -y @tauri-apps/cli@2 build ${{ matrix.args }}
-      - uses: actions/upload-artifact@v4
-        with:
-          name: Snip-${{ runner.os }}
-          if-no-files-found: error
-          path: |
-            src-tauri/target/**/release/bundle/**/*.dmg
-            src-tauri/target/**/release/bundle/**/*-setup.exe
-            src-tauri/target/**/release/bundle/**/*.deb
-            src-tauri/target/**/release/bundle/**/*.AppImage
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" --title "Snip $GITHUB_REF_NAME" --notes "Not code-signed: macOS and Windows warn on first launch." || true
+          find src-tauri/target -path '*bundle*' \( -name '*.dmg' -o -name '*-setup.exe' \) -print0 | xargs -0 gh release upload "$GITHUB_REF_NAME"
