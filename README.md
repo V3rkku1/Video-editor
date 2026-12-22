@@ -13,8 +13,9 @@ A small video editor. Rust desktop app (Tauri) with the editor in `ui/index.html
 - Motion: keyframes, twelve transitions, movement presets, motion blur for clips and for motion inside footage
 - Add: titles with styles and typing, shapes, voice recording, SRT and VTT subtitles
 - Look: colour controls, ready-made looks, glow, grain, glitch and other effects; dark, light or system theme
+- Smart tools: cut out silence, mark beats, remove noise, dip music under speech, blur or pixelate an area, follow a moving object, smooth slow motion, automatic colour, split screen
 - Sound: volume, fades, bass, treble, left-right, clear voice
-- Export: MP4 up to 4K 60 fps, M4A sound, SRT subtitles, PNG frame; wide, vertical, square and portrait
+- Export: MP4 up to 4K 60 fps, M4A sound, SRT subtitles, PNG frame, whole timeline or a range; wide, vertical, square and portrait
 
 **Limits:** the finished file is held in memory before saving, so very long 4K exports can fail. MP4 uses H.264 when the system can encode it, otherwise HEVC, AV1 or VP9.
 
@@ -34,3 +35,4 @@ The app reads `latest.json` from this repository's latest release without signin
     cd src-tauri && cargo test     # file writer
     node test.js                   # preview and export, needs playwright and ffmpeg
     node test-tools.js             # editing tools, needs the same
+    node test-smart.js             # smart tools, needs the same
