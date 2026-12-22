@@ -7,7 +7,7 @@
     "withGlobalTauri": true,
     "windows": [{ "title": "Snip", "width": 1400, "height": 880, "minWidth": 420, "minHeight": 560, "titleBarStyle": "Overlay", "hiddenTitle": true, "dragDropEnabled": false }],
     "security": {
-      "csp": "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; media-src blob:; connect-src blob: ipc: http://ipc.localhost",
+      "csp": "default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; media-src blob:; connect-src blob: data: ipc: http://ipc.localhost",
       "dangerousDisableAssetCspModification": ["style-src"]
     }
   },
