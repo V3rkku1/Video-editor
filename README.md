@@ -14,6 +14,7 @@ A small video editor. Rust desktop app (Tauri) with the editor in `ui/index.html
 - Add: titles with styles and typing, shapes, voice recording, SRT and VTT subtitles
 - Look: colour controls, ready-made looks, glow, grain, glitch and other effects; dark, light or system theme
 - Library with live previews: titles, word-by-word captions, stickers, shapes, progress bar, looks, effects, transitions
+- Automatic subtitles in about 100 languages, made on your device. The speech model (77 or 249 MB) downloads once from Hugging Face; your video is never sent anywhere
 - Smart tools: cut out silence, mark beats, remove noise, dip music under speech, blur or pixelate an area, follow a moving object, smooth slow motion, automatic colour, split screen
 - Sound: volume, fades, bass, treble, left-right, clear voice
 - Export: MP4 up to 4K 60 fps, M4A sound, SRT subtitles, PNG frame, whole timeline or a range; wide, vertical, square and portrait
@@ -36,4 +37,5 @@ The app reads `latest.json` from this repository's latest release without signin
     cd src-tauri && cargo test     # file writer
     node test.js                   # preview and export, needs playwright and ffmpeg
     node test-tools.js             # editing tools, needs the same
+    node test-speech.js            # automatic subtitles, downloads the speech model once
     node test-smart.js             # smart tools, needs the same
