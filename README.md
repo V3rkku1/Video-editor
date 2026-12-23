@@ -27,13 +27,19 @@ A small video editor. Rust desktop app (Tauri) with the editor in `ui/index.html
 - Put a title behind a person; cut clips to the beat; even out loudness (-16 LUFS); voice effects; record camera or screen
 - Music maker: step rack, piano roll with scales and chords, song view, mixer, 14 drums, 17 instruments (one you shape yourself) and your own sounds, recording from the computer or a MIDI keyboard, thirteen styles that write a whole song as long as your video, WAV and MIDI files. A song in the video can be opened and changed again
 - More music tools: automation lines, arpeggios, three-band EQ, chorus, sample slicing and reversing, chord and bass writer, note tools (strum, chop, join and more), MIDI import, each track as its own WAV, voice recording on top of the song
+- Colour wheels and curves, more blend modes, masks drawn by hand, show the original
+- Speed curve and keyframe easing you set yourself; group clips, turn clips off; own fonts and saved style presets
+- Cut between two to four cameras while the video plays
+- Compressor and sound level meter; earlier versions of the project to go back to
 - Fast cutting: clips on the main lane stay together, Q and W trim at the playhead, Alt+drag slips the footage, right-click menu, Ctrl+K finds any tool
 - Sound bars that move with the music; export settings for YouTube, TikTok, Instagram and WhatsApp
-- Export: MP4 up to 4K 60 fps, M4A sound, SRT subtitles, PNG frame, whole timeline or a range; wide, vertical, square and portrait
+- Export: MP4 up to 4K 60 fps, several shapes in one go, GIF, M4A sound, SRT subtitles, PNG frame, whole timeline or a range; wide, vertical, square and portrait
+
+**AI helper (optional, off until you set it up):** finds the best moments, translates and corrects subtitles, writes a title and description. Use your own Claude API key (Anthropic charges your account) or [Ollama](https://ollama.com) on your own computer for free. Only the text of the speech and subtitles is sent, never video or sound. The key is stored unencrypted on your device and never goes into a project file.
 
 **Limits:** the finished file is held in memory before saving, so very long 4K exports can fail. MP4 uses H.264 when the system can encode it, otherwise HEVC, AV1 or VP9.
 
-`ui/music.js` is the music maker. It builds every sound itself, so songs contain no samples from others.
+`ui/music.js` is the music maker. It builds every sound itself, so songs contain no samples from others. `ui/ai.js` is the AI helper and `ui/gif.js` writes GIFs.
 
 The interface font is [Geist](https://github.com/vercel/geist-font) (SIL Open Font License).
 

@@ -1,0 +1,13 @@
+// Writes a moving GIF. Each picture gets its own 255 colours (median cut); pixels that did not change stay transparent.
+// Skipped: dithering, a worker.
+const Gif=(w,h,delay)=>{const bytes=n=>[n&255,n>>8],head=new Uint8Array([...'GIF89a'].map(c=>c.charCodeAt()).concat(bytes(w),bytes(h),[0,0,0,33,255,11],[...'NETSCAPE2.0'].map(c=>c.charCodeAt()),[3,1,0,0,0])),parts=[head],seen=new Uint8Array(w*h*3);let first=true;
+  function colours(px){const n=new Uint32Array(32768);for(let i=0;i<px.length;i+=4)n[px[i]>>3<<10|px[i+1]>>3<<5|px[i+2]>>3]++;const all=[];for(let i=0;i<32768;i++)if(n[i])all.push(i);
+    const part=(c,k)=>c>>(10-5*k)&31,look=l=>{let size=0,axis=0,sum=0;for(const c of l)sum+=n[c];for(let k=0;k<3;k++){let a=31,b=0;for(const c of l){const v=part(c,k);if(v<a)a=v;if(v>b)b=v}if(b-a>size){size=b-a;axis=k}}return{l,axis,sum,score:size*Math.sqrt(sum)}},boxes=[look(all)];
+    while(boxes.length<255){let at=0;for(let i=1;i<boxes.length;i++)if(boxes[i].score>boxes[at].score)at=i;const b=boxes[at];if(!b.score)break;b.l.sort((x,y)=>part(x,b.axis)-part(y,b.axis));let half=0,cut=0;while(cut<b.l.length-1&&half<b.sum/2)half+=n[b.l[cut++]];boxes.splice(at,1,look(b.l.slice(0,cut)),look(b.l.slice(cut)))}
+    const table=new Uint8Array(768),near=new Uint8Array(32768);boxes.forEach(({l,sum},i)=>{for(let k=0;k<3;k++){let v=0;for(const c of l)v+=part(c,k)*n[c];table[i*3+k]=Math.round(v/sum*255/31)}for(const c of l)near[c]=i});return{table,near}}
+  function lzw(ix){const out=[];let block=[],acc=0,bits=0,size=9,next=258,dict=new Map;const put=c=>{acc|=c<<bits;bits+=size;while(bits>7){block.push(acc&255);acc>>=8;bits-=8;if(block.length===255){out.push(255,...block);block=[]}}};put(256);let p=ix[0];
+    for(let i=1;i<ix.length;i++){const k=p<<8|ix[i],e=dict.get(k);if(e!==undefined){p=e;continue}put(p);if(next<4096){dict.set(k,next);if(next++===1<<size)size++}else{put(256);dict=new Map;next=258;size=9}p=ix[i]}
+    put(p);put(257);if(bits)block.push(acc&255);if(block.length)out.push(block.length,...block);out.push(0);return Uint8Array.from(out)}
+  return{add(px){const{table,near}=colours(px),ix=new Uint8Array(w*h);for(let i=0,j=0,s=0;j<ix.length;i+=4,j++,s+=3){const same=!first&&Math.abs(px[i]-seen[s])+Math.abs(px[i+1]-seen[s+1])+Math.abs(px[i+2]-seen[s+2])<10;if(same)ix[j]=255;else{ix[j]=near[px[i]>>3<<10|px[i+1]>>3<<5|px[i+2]>>3];seen[s]=px[i];seen[s+1]=px[i+1];seen[s+2]=px[i+2]}}first=false;
+      parts.push(new Uint8Array([33,249,4,5,...bytes(delay),255,0,44,0,0,0,0,...bytes(w),...bytes(h),0x87]),table,new Uint8Array([8]),lzw(ix))},
+    end:()=>new Blob([...parts,new Uint8Array([59])],{type:'image/gif'})}};
