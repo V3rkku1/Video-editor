@@ -29,6 +29,8 @@ A small video editor. Rust desktop app (Tauri) with the editor in `ui/index.html
 - More music tools: automation lines, arpeggios, three-band EQ, chorus, sample slicing and reversing, chord and bass writer, note tools (strum, chop, join and more), MIDI import, each track as its own WAV, voice recording on top of the song
 - Colour wheels and curves, more blend modes, masks drawn by hand, show the original
 - Speed curve and keyframe easing you set yourself; group clips, turn clips off; own fonts and saved style presets
+- Gaming montage: finds your kills in CS2 and Valorant by the outline in the kill feed (other games: by loud moments), cuts to them, adds a kill effect or slow motion to all of them at once
+- Timeline at 30 or 60 frames a second; clips that turn in 3D
 - Cut between two to four cameras while the video plays
 - Compressor and sound level meter; earlier versions of the project to go back to
 - Fast cutting: clips on the main lane stay together, Q and W trim at the playhead, Alt+drag slips the footage, right-click menu, Ctrl+K finds any tool
@@ -37,7 +39,7 @@ A small video editor. Rust desktop app (Tauri) with the editor in `ui/index.html
 
 **AI helper (optional, off until you set it up):** finds the best moments, translates and corrects subtitles, writes a title and description. Use your own Claude API key (Anthropic charges your account) or [Ollama](https://ollama.com) on your own computer for free. Only the text of the speech and subtitles is sent, never video or sound. The key is stored unencrypted on your device and never goes into a project file.
 
-**Limits:** the finished file is held in memory before saving, so very long 4K exports can fail. MP4 uses H.264 when the system can encode it, otherwise HEVC, AV1 or VP9.
+**Limits:** on Windows the finished file is written to disk while it exports. Where the system cannot do that (Linux, older macOS) it is held in memory, so very long 4K exports can fail there. MP4 uses H.264 when the system can encode it, otherwise HEVC, AV1 or VP9.
 
 `ui/music.js` is the music maker. It builds every sound itself, so songs contain no samples from others. `ui/ai.js` is the AI helper and `ui/gif.js` writes GIFs.
 
