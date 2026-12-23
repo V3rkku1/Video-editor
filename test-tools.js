@@ -14,7 +14,7 @@ const {chromium}=require('playwright'),{execFileSync:x,spawnSync}=require('child
   const set=(id,v)=>p.evaluate(([id,v])=>{const e=document.getElementById(id);if(e.type==='checkbox')e.checked=v;else e.value=v;for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))},[id,v]);
   const down=async go=>{const[dl]=await Promise.all([p.waitForEvent('download'),go()]),o=f(dl.suggestedFilename());await dl.saveAs(o);return o},fresh=async()=>{await menu('fresh');await p.click('#dlgNew [value=go]');await p.waitForFunction(()=>!document.querySelector('.clip'))};
   // theme: dark first, remembered
-  const bg=()=>p.evaluate(()=>getComputedStyle(document.body).backgroundColor);assert.equal(await bg(),'rgb(11, 11, 13)');await p.click('#more');await p.selectOption('#look','light');assert.equal(await bg(),'rgb(230, 230, 235)');await p.selectOption('#look','dark');await key('Escape');
+  const bg=()=>p.evaluate(()=>getComputedStyle(document.body).backgroundColor);assert.equal(await bg(),'rgb(39, 39, 39)');await p.click('#more');await p.selectOption('#look','light');assert.equal(await bg(),'rgb(220, 220, 222)');await p.selectOption('#look','dark');await key('Escape');
   if(process.env.SHOT)await p.screenshot({path:process.env.SHOT+'dark.png'});
   // many clips at once
   await p.locator('#ruler').click({position:{x:300,y:10}});await key('Control+a');await key('Control+c');await key('Control+v');assert.equal(await n(),6);await key('Delete');assert.equal(await n(),3);await key('Control+z');assert.equal(await n(),6);

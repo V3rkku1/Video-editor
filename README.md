@@ -31,6 +31,8 @@ A small video editor. Rust desktop app (Tauri) with the editor in `ui/index.html
 
 `ui/music.js` is the music maker. It builds every sound itself, so songs contain no samples from others.
 
+The interface font is [Geist](https://github.com/vercel/geist-font) (SIL Open Font License).
+
 `ui/lib` holds [Mediabunny](https://mediabunny.dev) 1.66.8 and its AAC encoder, unmodified (MPL-2.0; the encoder contains FFmpeg code under LGPL 2.1).
 
 ## Release and updates
