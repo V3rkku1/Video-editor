@@ -34,8 +34,13 @@ A small video editor. Rust desktop app (Tauri) with the editor in `ui/index.html
 - Several notes at once: Ctrl+drag selects, then drag them to another pitch or time, Ctrl+Up and Down moves an octave, Alt+wheel changes the force. Keys light up while notes sound
 - Music helpers: tap the tempo, one bar of counting before recording, faint notes of the other instruments in the piano roll, and Shift+click on the bar numbers to repeat a part of the song
 - WAV (8 to 32 bit, up to 96 kHz), MP3 and MIDI files can be dropped into the music maker
-- More music tools: automation lines, arpeggios, three-band EQ, compressor, chorus, flanger, phaser, bit crush, metal, side to side, a gate in step with the song, loudness for the whole song, sample slicing and reversing, chord and bass writer, 19 note tools (strum, chop, join, drum roll, echo, get louder, new tune in the same rhythm and more), MIDI import, each track as its own WAV, voice recording on top of the song
+- More music tools: automation lines, arpeggios, three-band EQ, compressor, chorus, flanger, phaser, bit crush, metal, side to side, time effects (half speed, repeat, tape stop, scratch, backwards), SoundFont (.sf2) instruments, voice tuning to the key, vocoder, a gate in step with the song, loudness for the whole song, sample slicing and reversing, chord and bass writer, 19 note tools (strum, chop, join, drum roll, echo, get louder, new tune in the same rhythm and more), MIDI import, each track as its own WAV, voice recording on top of the song
 - One colour at a time: change the hue, strength or brightness of only the reds, only the blues and so on
+- Colour nodes: up to 20 sets of colour settings, one after another or side by side, each for the whole picture or one area
+- Remove an object: fill it from the edges, or with the empty background found from many moments (still camera)
+- Trails and stop motion
+- HDR export (10-bit HLG, VP9) with brighter lights
+- Edit together: two people in one project at the same time, connected directly by a code, no account
 - Scopes with four views: colours, brightness, colour circle, histogram
 - A blurred copy of the clip in the empty bars at the sides
 - Colour wheels and curves, more blend modes, masks drawn by hand, show the original
