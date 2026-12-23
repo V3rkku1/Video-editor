@@ -38,3 +38,4 @@ jobs:
       - run: npm i --no-save --prefix installer playwright-core@1.56.1 && node installer/test.js Snip-Installer.exe
       - if: always()
         run: for f in win*.jpg; do echo "BEGIN $f"; base64 -w 4000 "$f"; echo "END $f"; done
+# run 4

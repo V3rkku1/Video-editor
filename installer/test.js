@@ -7,8 +7,8 @@ const page=async(title,port)=>{let why;for(let i=0;i<60;i++){try{const b=await c
 const shot=async(p,n)=>fs.writeFileSync(n+'.jpg',await p.screenshot({type:'jpeg',quality:60}));
 (async()=>{
   const start=Date.now(),run=spawn(path.resolve(process.argv[2]),{stdio:'inherit'});run.on('exit',c=>console.log('installer closed with',c));
-  let p=await page('Install Snip',9222);await p.waitForFunction(()=>dir.textContent.includes('Snip'));await shot(p,'win1');
-  await p.click('#go');await p.waitForFunction(()=>title.textContent!=='Installing',null,{timeout:120000});await shot(p,'win2');assert.equal(await p.textContent('#title'),'Snip is ready',await p.textContent('#text'));
+  let p=await page('Install Snip',9222);await p.waitForFunction(()=>document.getElementById('dir').textContent.includes('Snip'));await shot(p,'win1');
+  await p.click('#go');await p.waitForFunction(()=>document.getElementById('title').textContent!=='Installing',null,{timeout:120000});await shot(p,'win2');assert.equal(await p.textContent('#title'),'Snip is ready',await p.textContent('#text'));
   for(const f of ['snip.exe','uninstall.exe'])assert(fs.existsSync(path.join(dir,f)),f);
   const desktop=x('powershell',['-NoProfile','-Command','[Environment]::GetFolderPath("Desktop")']).toString().trim(),menu=path.join(process.env.APPDATA,'Microsoft/Windows/Start Menu/Programs');
   assert(fs.existsSync(path.join(desktop,'Snip.lnk')),'desktop shortcut');assert(fs.readdirSync(menu,{recursive:true}).some(f=>/Snip\.lnk$/.test(f)),'start menu');
