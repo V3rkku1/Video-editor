@@ -49,6 +49,12 @@ jobs:
           (cd installer && CARGO_TARGET_DIR=../src-tauri/target cargo build --release --locked --features tauri/custom-protocol)
           cp src-tauri/target/release/snip-installer.exe Snip-Installer.exe
       - if: runner.os == 'Windows'
+        name: Let the test look into both windows
+        shell: powershell
+        run: |
+          $k = 'HKLM:\SOFTWARE\Policies\Microsoft\Edge\WebView2\AdditionalBrowserArguments'; New-Item $k -Force | Out-Null
+          Set-ItemProperty $k 'Snip-Installer.exe' '--remote-debugging-port=9222'; Set-ItemProperty $k 'snip.exe' '--remote-debugging-port=9223'
+      - if: runner.os == 'Windows'
         name: Install, open, export and remove it for real
         run: npm i --no-save --prefix installer playwright-core@1.56.1 && node installer/test.js Snip-Installer.exe
       - if: runner.os == 'Windows'
