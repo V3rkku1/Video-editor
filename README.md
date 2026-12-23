@@ -29,7 +29,10 @@ A small video editor. Rust desktop app (Tauri) with the editor in `ui/index.html
 - Six templates that build a whole video from your files, and twelve sound effects
 - Colour tables (`.cube`), match the colours of the clip before, red-green-blue scopes; soft masks
 - Put a title behind a person; cut clips to the beat; even out loudness (-16 LUFS); voice effects; record camera or screen
-- Music maker: step rack, piano roll with scales and chords, song view, mixer, 14 drums, 17 instruments (one you shape yourself) and your own sounds, recording from the computer or a MIDI keyboard, thirteen styles that write a whole song as long as your video, WAV and MIDI files. A song in the video can be opened and changed again
+- Music maker laid out like FL Studio: browser, channel rack, playlist, piano roll and mixer (F5, F6, F7, F9, Alt+F8), with scales and chords, 14 drums, 17 instruments (one you shape yourself) and your own sounds, recording from the computer or a MIDI keyboard, thirteen styles that write a whole song as long as your video, WAV and MIDI files. A song in the video can be opened and changed again
+- VST3 instruments such as Serum or Vital in the Windows and Linux app, with their own window. Not possible: plug-ins that come inside FL Studio (Sytrus, Harmor), because only FL Studio can open them. Not there: VST2, effect plug-ins, the Mac
+- Several notes at once: Ctrl+drag selects, then drag them to another pitch or time, Ctrl+Up and Down moves an octave, Alt+wheel changes the force. Keys light up while notes sound
+- WAV (8 to 32 bit, up to 96 kHz), MP3 and MIDI files can be dropped into the music maker
 - More music tools: automation lines, arpeggios, three-band EQ, chorus, sample slicing and reversing, chord and bass writer, note tools (strum, chop, join and more), MIDI import, each track as its own WAV, voice recording on top of the song
 - Colour wheels and curves, more blend modes, masks drawn by hand, show the original
 - Speed curve and keyframe easing you set yourself; group clips, turn clips off; own fonts and saved style presets
@@ -45,7 +48,7 @@ A small video editor. Rust desktop app (Tauri) with the editor in `ui/index.html
 
 **Limits:** on Windows the finished file is written to disk while it exports. Where the system cannot do that (Linux, older macOS) it is held in memory, so very long 4K exports can fail there. MP4 uses H.264 when the system can encode it, otherwise HEVC, AV1 or VP9.
 
-`ui/music.js` is the music maker. It builds every sound itself, so songs contain no samples from others. `ui/ai.js` is the AI helper and `ui/gif.js` writes GIFs.
+`ui/music.js` is the music maker. It builds every sound itself, so songs contain no samples from others. `src-tauri/src/plugins.rs` runs VST3 instruments in a second process, so a crash there cannot close Snip. `ui/ai.js` is the AI helper and `ui/gif.js` writes GIFs.
 
 The interface font is [Geist](https://github.com/vercel/geist-font) (SIL Open Font License).
 
@@ -62,7 +65,7 @@ The app reads `latest.json` from this repository's latest release without signin
 
 ## Develop
 
-    npx @tauri-apps/cli@2 dev      # run the app (Linux needs libwebkit2gtk-4.1-dev)
+    npx @tauri-apps/cli@2 dev      # run the app (Linux needs libwebkit2gtk-4.1-dev and libasound2-dev)
     npx @tauri-apps/cli@2 build    # installers
     cd src-tauri && cargo test     # file writer
     node test.js                   # preview and export, needs playwright and ffmpeg

@@ -1,8 +1,9 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 // Skipped: file-system and dialog plugins. The page can only write to a file the user just picked.
 use std::{fs::File, io::Write, sync::Mutex};
-use tauri::{ipc::{InvokeBody, Request}, AppHandle, State};
+use tauri::{ipc::{InvokeBody, Request}, AppHandle, Manager, State};
 use tauri_plugin_updater::UpdaterExt;
+mod plugins;
 
 type Target = Mutex<Option<File>>;
 
@@ -45,7 +46,21 @@ async fn update(app: AppHandle, install: bool) -> Result<Option<String>, String>
     Ok(Some(new.version))
 }
 
+/// One request for the plugin helper: see plugins.rs
+#[tauri::command]
+async fn plugin(app: AppHandle, request: Request<'_>) -> Result<tauri::ipc::Response, String> {
+    let InvokeBody::Raw(body) = request.body().clone() else { return Err("expected bytes".into()) };
+    let ask = move || app.state::<plugins::Plugins>().ask(&body);
+    tauri::async_runtime::spawn_blocking(ask).await.map_err(|e| e.to_string())?.map(tauri::ipc::Response::new)
+}
+
 fn main() {
+    let args: Vec<String> = std::env::args().collect();
+    if let [_, flag, port] = &args[..] {
+        if flag == plugins::FLAG {
+            return plugins::helper(port);
+        }
+    }
     tauri::Builder::default()
         // The window starts hidden, so nobody sees it white while the page loads
         .on_page_load(|view, load| {
@@ -55,7 +70,8 @@ fn main() {
         })
         .plugin(tauri_plugin_updater::Builder::new().build())
         .manage(Target::default())
-        .invoke_handler(tauri::generate_handler![pick, write, update])
+        .manage(plugins::Plugins::default())
+        .invoke_handler(tauri::generate_handler![pick, write, update, plugin])
         .run(tauri::generate_context!())
         .expect("could not start Snip");
 }
