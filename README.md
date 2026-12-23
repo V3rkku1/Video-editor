@@ -12,15 +12,15 @@ A small video editor. Rust desktop app (Tauri) with the editor in `ui/index.html
 - Music projects open the music maker straight away; the finished song goes into any video project. Copied clips can be pasted into another project
 - Edit: trim, split, multi-select, select everything after a clip, copy and paste, snapping, markers (also as YouTube chapters), extra lanes, undo, autosave, project files
 - Clips: crop, flip, turn, speed with pitch kept, reverse, freeze frame, zoom in on a point, replace with another file, detach sound, green screen, blend modes
-- Motion: keyframes, eighteen transitions, movement presets, motion blur for clips and for motion inside footage
+- Motion: keyframes, 39 transitions, movement presets, motion blur for clips and for motion inside footage
 - Add: titles with styles and typing, shapes, voice recording, SRT and VTT subtitles
-- Look: colour controls, ready-made looks, glow, grain, glitch and other effects; dark, light or system theme
+- Look: colour controls, 20 ready-made looks and 46 effects in six groups (light, blur, bend, art, old and broken, clean up), among them light rays, lens flare, lens blur, swirl, painting, pencil sketch, old film, smooth skin, noise and haze removal; dark, light or system theme
 - Point at a look, effect, transition, title or kill effect to see it on your own picture before you add it; every tool explains itself when you point at it
 - Settings page: colours, help, defaults, storage; rarely used controls stay folded until you need them
 - Library with live previews: titles, word-by-word captions, stickers, shapes, progress bar, looks, effects, transitions
 - Automatic subtitles in about 100 languages, made on your device. The speech model (77 or 249 MB) downloads once from Hugging Face; the bigger one is for the desktop app only; your video is never sent anywhere
 - Smart tools: cut out silence, mark beats, remove noise, dip music under speech, blur or pixelate an area, follow a moving object, smooth slow motion, automatic colour, split screen
-- Sound: volume, fades, bass, treble, left-right, clear voice
+- Sound: volume, fades, bass, middle, treble, left-right, clear voice, mains hum removal, softer S sounds, ten voice effects
 - Edit by text: write out the speech, select words, cut them, and the video follows
 - Remove or blur the background behind people without a green screen; make a wide video vertical with the person kept in view; stabilise shaky video; speed ramps
 - Adjustment layer that grades everything under it; picture in picture with border, corners and shadow; fisheye, water, kaleidoscope, cartoon, comic dots, light leak and tilt blur
@@ -29,12 +29,15 @@ A small video editor. Rust desktop app (Tauri) with the editor in `ui/index.html
 - Six templates that build a whole video from your files, and twelve sound effects
 - Colour tables (`.cube`), match the colours of the clip before, red-green-blue scopes; soft masks
 - Put a title behind a person; cut clips to the beat; even out loudness (-16 LUFS); voice effects; record camera or screen
-- Music maker laid out like FL Studio: browser, channel rack, playlist, piano roll and mixer (F5, F6, F7, F9, Alt+F8), with scales and chords, 14 drums, 17 instruments (one you shape yourself) and your own sounds, recording from the computer or a MIDI keyboard, thirteen styles that write a whole song as long as your video, WAV and MIDI files. A song in the video can be opened and changed again
+- Music maker laid out like FL Studio: browser, channel rack, playlist, piano roll and mixer (F5, F6, F7, F9, Alt+F8), with scales and chords, 20 drums, 31 instruments (one you shape yourself) and your own sounds, recording from the computer or a MIDI keyboard, thirteen styles that write a whole song as long as your video, WAV and MIDI files. A song in the video can be opened and changed again
 - VST3 instruments such as Serum or Vital, and one VST3 effect for each instrument, in the Windows and Linux app, with their own window. Effects are heard when the song plays, not on single keys. Not possible: plug-ins that come inside FL Studio (Sytrus, Harmor), because only FL Studio can open them. Not there: VST2, the Mac
 - Several notes at once: Ctrl+drag selects, then drag them to another pitch or time, Ctrl+Up and Down moves an octave, Alt+wheel changes the force. Keys light up while notes sound
 - Music helpers: tap the tempo, one bar of counting before recording, faint notes of the other instruments in the piano roll, and Shift+click on the bar numbers to repeat a part of the song
 - WAV (8 to 32 bit, up to 96 kHz), MP3 and MIDI files can be dropped into the music maker
-- More music tools: automation lines, arpeggios, three-band EQ, chorus, sample slicing and reversing, chord and bass writer, note tools (strum, chop, join and more), MIDI import, each track as its own WAV, voice recording on top of the song
+- More music tools: automation lines, arpeggios, three-band EQ, compressor, chorus, flanger, phaser, bit crush, metal, side to side, a gate in step with the song, loudness for the whole song, sample slicing and reversing, chord and bass writer, 19 note tools (strum, chop, join, drum roll, echo, get louder, new tune in the same rhythm and more), MIDI import, each track as its own WAV, voice recording on top of the song
+- One colour at a time: change the hue, strength or brightness of only the reds, only the blues and so on
+- Scopes with four views: colours, brightness, colour circle, histogram
+- A blurred copy of the clip in the empty bars at the sides
 - Colour wheels and curves, more blend modes, masks drawn by hand, show the original
 - Speed curve and keyframe easing you set yourself; group clips, turn clips off; own fonts and saved style presets
 - Gaming montage: finds your kills in CS2 and Valorant by the outline in the kill feed (other games: by loud moments), cuts to them, adds a kill effect or slow motion to all of them at once
