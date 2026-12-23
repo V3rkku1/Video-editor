@@ -1,7 +1,7 @@
-//! VST3 instruments. They run in a second Snip process, so a plugin that crashes cannot take the editor down.
-//! Skipped: effects, VST2 (its licence is closed), CLAP, and the Mac.
+//! VST3 instruments and effects. They run in a second Snip process, so a plugin that crashes cannot take the editor down.
+//! Skipped: VST2 (its licence is closed), CLAP, and the Mac.
 //! Both sides talk over a local socket. Request: number, length, body. Answer: number, 1 if fine, length, body.
-//! A request body is a JSON object, its length first, and then the plugin's saved settings if there are any.
+//! A request body is a JSON object, its length first, and then bytes: the plugin's saved settings, or the sound an effect works on.
 use serde_json::{json, Value};
 use std::{
     collections::HashMap,
@@ -156,6 +156,7 @@ mod side {
     /// One channel of the song
     struct Slot {
         name: String,
+        effect: bool,
         settings: Vec<u8>,
         // The one you hear while you play and whose window you see. Fields drop in this order: window, sound, plugin
         window: Option<PluginWindow>,
@@ -173,6 +174,10 @@ mod side {
         quiet: usize,
         next: usize,
         events: Vec<(usize, MidiEvent)>,
+        /// What an effect works on: 32-bit floats, left and right in turn
+        sound: Vec<u8>,
+        /// Frames an effect answers late. They are cut off, or the track would drag behind the song
+        late: usize,
         out: Vec<u8>,
     }
 
@@ -189,13 +194,18 @@ mod side {
         p.file_stem().unwrap_or_default().to_string_lossy().into()
     }
 
+    /// Channels an effect listens to
+    fn inputs(p: &Plugin) -> usize {
+        p.audio_bus_layout().map_or(0, |l| l.inputs.iter().map(|b| b.channel_count).sum())
+    }
+
     /// Only by name and only from the plugin folders: a project file from someone else must not be able to load any file it likes
-    fn load(name: &str, rate: f64) -> Result<Plugin, String> {
+    fn load(name: &str, effect: bool, rate: f64) -> Result<Plugin, String> {
         let path = installed().into_iter().find(|p| stem(p) == name).ok_or(format!("{name} is not installed"))?;
         let mut host = Vst3Host::builder().sample_rate(rate).block_size(BLOCK).build().map_err(|e| e.to_string())?;
         let plugin = host.load_plugin(&path).map_err(|e| format!("{name} did not load: {e}"))?;
-        if !plugin.info().has_midi_input || plugin.output_channel_count() == 0 {
-            return Err(format!("{name} is an effect. Only instruments work here"));
+        if plugin.output_channel_count() == 0 || (if effect { inputs(&plugin) == 0 } else { !plugin.info().has_midi_input }) {
+            return Err(format!("{name} is {}", if effect { "not an effect" } else { "an effect. Add it to an instrument instead" }));
         }
         Ok(plugin)
     }
@@ -221,7 +231,7 @@ mod side {
             }
             let rate = device_rate();
             let ready = |settings: &[u8]| -> Result<Plugin, String> {
-                let mut p = load(&self.name, rate)?;
+                let mut p = load(&self.name, self.effect, rate)?;
                 if !settings.is_empty() {
                     p.load_state(settings).map_err(|e| e.to_string())?;
                 }
@@ -248,11 +258,11 @@ mod side {
         }
     }
 
-    fn begin(n: u32, id: &str, q: &Value, slot: &mut Slot) -> Result<Job, String> {
+    fn begin(n: u32, id: &str, q: &Value, sound: &[u8], slot: &mut Slot) -> Result<Job, String> {
         slot.refresh();
         let text = |e: vst3_host::Error| e.to_string();
         if slot.render.is_none() {
-            let mut p = load(&slot.name, RATE)?;
+            let mut p = load(&slot.name, slot.effect, RATE)?;
             let _ = p.set_process_mode(ProcessMode::Offline);
             slot.render = Some((p, vec![]));
         }
@@ -267,6 +277,7 @@ mod side {
         plugin.set_tempo(num(&q["bpm"]).clamp(20.0, 400.0)).map_err(text)?;
         let _ = plugin.set_playing(true);
         plugin.start_processing().map_err(text)?;
+        let late = plugin.latency_samples() as usize;
         let mut events = vec![];
         for x in q["notes"].as_array().into_iter().flatten() {
             let (at, len, p, v) = (num(&x[0]), num(&x[1]), num(&x[2]) as u8, num(&x[3]));
@@ -275,20 +286,28 @@ mod side {
         }
         // An ending note comes before one that starts at the same moment, or the new one would be cut off
         events.sort_by_key(|(at, e)| (*at, matches!(e, MidiEvent::NoteOn { .. })));
-        Ok(Job { n, id: id.into(), at: 0, frames: frame(num(&q["len"])), quiet: 0, next: 0, events, out: vec![] })
+        Ok(Job { n, id: id.into(), at: 0, frames: frame(num(&q["len"])), quiet: 0, next: 0, events, sound: sound.into(), late: if slot.effect { late } else { 0 }, out: vec![] })
     }
 
     /// Renders for a few milliseconds, so the windows keep moving. True when it is done
     fn go_on(job: &mut Job, plugin: &mut Plugin) -> Result<bool, String> {
         let from = Instant::now();
         let channels = plugin.output_channel_count().max(1);
-        let mut b = AudioBuffers::new(0, channels, BLOCK, RATE);
+        let mut b = AudioBuffers::new(inputs(plugin), channels, BLOCK, RATE);
         while from.elapsed() < Duration::from_millis(12) {
             while let Some((at, e)) = job.events.get(job.next).filter(|(at, _)| *at < job.at + BLOCK) {
                 plugin.send_midi_event_at(*e, at.saturating_sub(job.at) as i32).map_err(|e| e.to_string())?;
                 job.next += 1;
             }
             b.clear();
+            for (i, two) in job.sound.chunks_exact(8).skip(job.at).take(BLOCK).enumerate() {
+                let s = [0, 4].map(|k| f32::from_le_bytes(two[k..k + 4].try_into().unwrap()));
+                match &mut b.inputs[..] {
+                    [one] => one[i] = (s[0] + s[1]) / 2.0,
+                    [l, r, ..] => (l[i], r[i]) = (s[0], s[1]),
+                    [] => {}
+                }
+            }
             plugin.process_audio(&mut b).map_err(|e| e.to_string())?;
             let (l, r) = (&b.outputs[0], &b.outputs[channels.min(2) - 1]);
             let mut top = 0f32;
@@ -305,6 +324,7 @@ mod side {
             let tail = job.at.saturating_sub(job.frames);
             if job.at >= job.frames && job.next == job.events.len() && (job.quiet > 12000 || tail > RATE as usize * 10) {
                 plugin.stop_processing().map_err(|e| e.to_string())?;
+                job.out.drain(..(job.late * 8).min(job.out.len()));
                 return Ok(true);
             }
         }
@@ -405,9 +425,9 @@ mod side {
     }
 
     fn queue(n: u32, body: &[u8], slots: &mut HashMap<String, Slot>) -> Result<Job, String> {
-        let (q, _) = parts(body).ok_or("bad request")?;
+        let (q, sound) = parts(body).ok_or("bad request")?;
         let id = q["id"].as_str().unwrap_or_default();
-        begin(n, id, &q, slots.get_mut(id).ok_or("load the plugin first")?)
+        begin(n, id, &q, sound, slots.get_mut(id).ok_or("load the plugin first")?)
     }
 
     /// Answers at once, or None for a render, which takes a while
@@ -416,20 +436,23 @@ mod side {
         let id = q["id"].as_str().unwrap_or_default().to_string();
         match q["do"].as_str().unwrap_or_default() {
             "list" => {
-                // Known effects are left out. Older plugins do not say what they are until they are loaded
-                let effect = |p: &PathBuf| {
-                    read_module_info(p).ok().flatten().is_some_and(|m| !m.classes.is_empty() && !m.classes.iter().any(|c| c.sub_categories.iter().any(|s| s == "Instrument")))
+                // [name, instrument, effect]. Older plugins do not say what they are until they are loaded, so they are listed as both
+                let kind = |p: &PathBuf| {
+                    let classes = read_module_info(p).ok().flatten().map(|m| m.classes).unwrap_or_default();
+                    let has = |k: &str| classes.iter().any(|c| c.sub_categories.iter().any(|s| s == k));
+                    let known = has("Instrument") || has("Fx");
+                    (stem(p), !known || has("Instrument"), !known || has("Fx"))
                 };
-                let mut names: Vec<String> = installed().iter().filter(|p| !effect(p)).map(|p| stem(p)).collect();
-                names.sort_by_key(|n| n.to_lowercase());
-                names.dedup();
+                let mut names: Vec<_> = installed().iter().map(kind).collect();
+                names.sort_by_key(|n| n.0.to_lowercase());
+                names.dedup_by(|a, b| a.0 == b.0);
                 return Ok(Some(json!(names).to_string().into_bytes()));
             }
             "drop" => slots.clear(),
             "load" => {
                 let name = q["name"].as_str().unwrap_or_default().to_string();
                 let open = slots.remove(&id).is_some_and(|s| s.window.is_some());
-                let mut s = Slot { name, settings: settings.to_vec(), window: None, sound: None, live: None, render: None };
+                let mut s = Slot { name, effect: q["effect"] == true, settings: settings.to_vec(), window: None, sound: None, live: None, render: None };
                 let live = s.live()?;
                 if open {
                     s.window = Some(show(live)?);
@@ -493,8 +516,8 @@ fn plays_a_real_plugin() {
         let q = q.to_string();
         door.ask(&[&(q.len() as u32).to_le_bytes(), q.as_bytes(), settings].concat())
     };
-    let names: Vec<String> = serde_json::from_slice(&ask(json!({"do":"list"}), &[]).unwrap()).unwrap();
-    assert!(names.contains(&name), "{names:?}");
+    let names: Vec<(String, bool, bool)> = serde_json::from_slice(&ask(json!({"do":"list"}), &[]).unwrap()).unwrap();
+    assert!(names.iter().any(|n| n.0 == name), "{names:?}");
     assert!(ask(json!({"do":"load","id":"a","name":"../x"}), &[]).unwrap_err().contains("not installed"));
     ask(json!({"do":"load","id":"a","name":name}), &[]).unwrap();
     let render = |notes: Value| -> Vec<f32> {
@@ -510,6 +533,19 @@ fn plays_a_real_plugin() {
     assert!(state[0] == 0 && state.len() > 1);
     ask(json!({"do":"load","id":"b","name":name}), &state[1..]).unwrap();
     ask(json!({"do":"note","id":"b","p":60,"v":0.8,"on":true}), &[]).unwrap();
+    if let Ok(name) = std::env::var("SNIP_EFFECT") {
+        assert!(ask(json!({"do":"load","id":"x","name":name}), &[]).unwrap_err().contains("is an effect"));
+        ask(json!({"do":"load","id":"x","name":name,"effect":true}), &[]).unwrap();
+        // Half a second of a tone, then silence: the effect answers in step with it and leaves nothing for the next round
+        let tone: Vec<u8> = (0..24000).flat_map(|i| [(i as f32 * 0.05).sin() * 0.5; 2]).flat_map(f32::to_le_bytes).collect();
+        let run = |sound: &[u8]| -> Vec<f32> {
+            let b = ask(json!({"do":"render","id":"x","bpm":120,"len":1}), sound).unwrap();
+            b.chunks_exact(4).map(|c| f32::from_le_bytes(c.try_into().unwrap())).collect()
+        };
+        let wet = run(&tone);
+        assert!(wet.len() >= 96000 && top(&wet[..24000]) > 0.05, "sound comes through: {}", top(&wet));
+        assert!(top(&run(&[])) < 0.001, "silence stays silent");
+    }
     ask(json!({"do":"drop"}), &[]).unwrap();
     assert!(ask(json!({"do":"state","id":"a"}), &[]).is_err());
 }

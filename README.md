@@ -10,8 +10,8 @@ A small video editor. Rust desktop app (Tauri) with the editor in `ui/index.html
 
 - Project manager: all your projects with a picture, search, rename, duplicate, delete, save as a file. A new project is a video, a short vertical video, a game montage or music
 - Music projects open the music maker straight away; the finished song goes into any video project. Copied clips can be pasted into another project
-- Edit: trim, split, multi-select, copy and paste, snapping, markers, extra lanes, undo, autosave, project files
-- Clips: crop, flip, turn, speed with pitch kept, reverse, freeze frame, detach sound, green screen, blend modes
+- Edit: trim, split, multi-select, select everything after a clip, copy and paste, snapping, markers (also as YouTube chapters), extra lanes, undo, autosave, project files
+- Clips: crop, flip, turn, speed with pitch kept, reverse, freeze frame, zoom in on a point, replace with another file, detach sound, green screen, blend modes
 - Motion: keyframes, eighteen transitions, movement presets, motion blur for clips and for motion inside footage
 - Add: titles with styles and typing, shapes, voice recording, SRT and VTT subtitles
 - Look: colour controls, ready-made looks, glow, grain, glitch and other effects; dark, light or system theme
@@ -30,8 +30,9 @@ A small video editor. Rust desktop app (Tauri) with the editor in `ui/index.html
 - Colour tables (`.cube`), match the colours of the clip before, red-green-blue scopes; soft masks
 - Put a title behind a person; cut clips to the beat; even out loudness (-16 LUFS); voice effects; record camera or screen
 - Music maker laid out like FL Studio: browser, channel rack, playlist, piano roll and mixer (F5, F6, F7, F9, Alt+F8), with scales and chords, 14 drums, 17 instruments (one you shape yourself) and your own sounds, recording from the computer or a MIDI keyboard, thirteen styles that write a whole song as long as your video, WAV and MIDI files. A song in the video can be opened and changed again
-- VST3 instruments such as Serum or Vital in the Windows and Linux app, with their own window. Not possible: plug-ins that come inside FL Studio (Sytrus, Harmor), because only FL Studio can open them. Not there: VST2, effect plug-ins, the Mac
+- VST3 instruments such as Serum or Vital, and one VST3 effect for each instrument, in the Windows and Linux app, with their own window. Effects are heard when the song plays, not on single keys. Not possible: plug-ins that come inside FL Studio (Sytrus, Harmor), because only FL Studio can open them. Not there: VST2, the Mac
 - Several notes at once: Ctrl+drag selects, then drag them to another pitch or time, Ctrl+Up and Down moves an octave, Alt+wheel changes the force. Keys light up while notes sound
+- Music helpers: tap the tempo, one bar of counting before recording, faint notes of the other instruments in the piano roll, and Shift+click on the bar numbers to repeat a part of the song
 - WAV (8 to 32 bit, up to 96 kHz), MP3 and MIDI files can be dropped into the music maker
 - More music tools: automation lines, arpeggios, three-band EQ, chorus, sample slicing and reversing, chord and bass writer, note tools (strum, chop, join and more), MIDI import, each track as its own WAV, voice recording on top of the song
 - Colour wheels and curves, more blend modes, masks drawn by hand, show the original
@@ -48,7 +49,7 @@ A small video editor. Rust desktop app (Tauri) with the editor in `ui/index.html
 
 **Limits:** on Windows the finished file is written to disk while it exports. Where the system cannot do that (Linux, older macOS) it is held in memory, so very long 4K exports can fail there. MP4 uses H.264 when the system can encode it, otherwise HEVC, AV1 or VP9.
 
-`ui/music.js` is the music maker. It builds every sound itself, so songs contain no samples from others. `src-tauri/src/plugins.rs` runs VST3 instruments in a second process, so a crash there cannot close Snip. `ui/ai.js` is the AI helper and `ui/gif.js` writes GIFs.
+`ui/music.js` is the music maker. It builds every sound itself, so songs contain no samples from others. `src-tauri/src/plugins.rs` runs VST3 plug-ins in a second process, so a crash there cannot close Snip. `ui/ai.js` is the AI helper and `ui/gif.js` writes GIFs.
 
 The interface font is [Geist](https://github.com/vercel/geist-font) (SIL Open Font License).
 
