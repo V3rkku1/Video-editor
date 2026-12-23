@@ -22,9 +22,14 @@ A small video editor. Rust desktop app (Tauri) with the editor in `ui/index.html
 - Six templates that build a whole video from your files, and twelve sound effects
 - Colour tables (`.cube`), match the colours of the clip before, red-green-blue scopes; soft masks
 - Put a title behind a person; cut clips to the beat; even out loudness (-16 LUFS); voice effects; record camera or screen
+- Music maker: step rack, piano roll with scales and chords, song view, mixer, 14 drums, 16 instruments and your own sounds, recording from the computer or a MIDI keyboard, ten styles that write a whole song as long as your video, WAV and MIDI files. A song in the video can be opened and changed again
+- Fast cutting: clips on the main lane stay together, Q and W trim at the playhead, Alt+drag slips the footage, right-click menu, Ctrl+K finds any tool
+- Sound bars that move with the music; export settings for YouTube, TikTok, Instagram and WhatsApp
 - Export: MP4 up to 4K 60 fps, M4A sound, SRT subtitles, PNG frame, whole timeline or a range; wide, vertical, square and portrait
 
 **Limits:** the finished file is held in memory before saving, so very long 4K exports can fail. MP4 uses H.264 when the system can encode it, otherwise HEVC, AV1 or VP9.
+
+`ui/music.js` is the music maker. It builds every sound itself, so songs contain no samples from others.
 
 `ui/lib` holds [Mediabunny](https://mediabunny.dev) 1.66.8 and its AAC encoder, unmodified (MPL-2.0; the encoder contains FFmpeg code under LGPL 2.1).
 
