@@ -108,6 +108,12 @@ fn main() {
         return;
     }
     tauri::Builder::default()
+        // The window starts hidden, so nobody sees it white while the page loads
+        .on_page_load(|view, load| {
+            if load.event() == tauri::webview::PageLoadEvent::Finished {
+                let _ = view.window().show();
+            }
+        })
         .manage(Installed::default())
         .invoke_handler(tauri::generate_handler![folder, browse, install, launch, quit])
         .run(tauri::generate_context!())

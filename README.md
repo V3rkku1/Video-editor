@@ -8,6 +8,8 @@ A small video editor. Rust desktop app (Tauri) with the editor in `ui/index.html
 
 **Features**
 
+- Project manager: all your projects with a picture, search, rename, duplicate, delete, save as a file. A new project is a video, a short vertical video, a game montage or music
+- Music projects open the music maker straight away; the finished song goes into any video project. Copied clips can be pasted into another project
 - Edit: trim, split, multi-select, copy and paste, snapping, markers, extra lanes, undo, autosave, project files
 - Clips: crop, flip, turn, speed with pitch kept, reverse, freeze frame, detach sound, green screen, blend modes
 - Motion: keyframes, eighteen transitions, movement presets, motion blur for clips and for motion inside footage
@@ -64,6 +66,7 @@ The app reads `latest.json` from this repository's latest release without signin
     npx @tauri-apps/cli@2 build    # installers
     cd src-tauri && cargo test     # file writer
     node test.js                   # preview and export, needs playwright and ffmpeg
+    node test-projects.js          # project manager, music projects, loop
     node test-look.js              # first start, help, trying things out, settings
     node test-tools.js             # editing tools, needs the same
     node test-studio.js            # the bigger tools; downloads two pictures once; add part names to run only those

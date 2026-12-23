@@ -47,6 +47,12 @@ async fn update(app: AppHandle, install: bool) -> Result<Option<String>, String>
 
 fn main() {
     tauri::Builder::default()
+        // The window starts hidden, so nobody sees it white while the page loads
+        .on_page_load(|view, load| {
+            if load.event() == tauri::webview::PageLoadEvent::Finished {
+                let _ = view.window().show();
+            }
+        })
         .plugin(tauri_plugin_updater::Builder::new().build())
         .manage(Target::default())
         .invoke_handler(tauri::generate_handler![pick, write, update])

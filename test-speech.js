@@ -13,9 +13,9 @@ const get=(url,name)=>{const f=path.join(C,name);if(!fs.existsSync(f)){fs.mkdirS
   const b=await chromium.launch(),p=await(await b.newContext({viewport:{width:1440,height:900},acceptDownloads:true})).newPage();p.on('pageerror',e=>errs.push(e.message));p.on('console',m=>m.type()==='error'&&errs.push(m.text()));
   const pane=async q=>{await p.click(`#rail [data-p=${{shapes:'titles',words:'titles',effects:'looks',trans:'looks'}[q]||q}]`);const s=p.locator(`#part [data-p=${q}]`);if(await s.count())await s.click()};
   // sections open, no hover help: test-look.js checks those
-  await p.addInitScript(()=>{localStorage.snipBeen=1;localStorage.snipPrefs||='{"fold":false,"trial":false,"tips":false}'});
-  await p.goto(`http://localhost:${srv.address().port}/index.html`);await p.waitForFunction(()=>document.querySelectorAll('.clip').length===3);
-  await p.click('#more');await p.click('#fresh');await p.click('#dlgNew [value=go]');await p.waitForFunction(()=>!document.querySelector('.clip'));
+  await p.addInitScript(()=>{localStorage.snipPrefs||='{"hub":false,"fold":false,"trial":false,"tips":false}'});
+  await p.goto(`http://localhost:${srv.address().port}/index.html`);await p.waitForFunction(()=>document.querySelectorAll('.clip').length===3&&!document.body.matches('.boot'));
+  await p.click('#more');await p.click('#fresh');await p.waitForFunction(()=>!document.querySelector('.clip'));
   await pane('titles');await p.click('#auto');assert((await p.textContent('#toast')).includes('Add a video'));
   await p.setInputFiles('#file',f('talk.mp4'));await p.waitForSelector('.clip.video');
   const go=async style=>{await p.click('#auto');await p.selectOption('#subStyle',style);await p.click('#dlgSubs [value=go]')},subs=()=>p.locator('.clip.text').evaluateAll(l=>l.map(e=>({text:e.textContent,at:parseFloat(e.style.left)/parseFloat(document.querySelector('.clip.video').style.width)*42})));

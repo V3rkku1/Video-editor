@@ -10,12 +10,12 @@ const {chromium}=require('playwright'),{execFileSync:x,spawnSync}=require('child
   p.on('pageerror',e=>errs.push(e.message));p.on('console',m=>m.type()==='error'&&errs.push(m.text()));
   const pane=async q=>{await p.click(`#rail [data-p=${{shapes:'titles',words:'titles',effects:'looks',trans:'looks'}[q]||q}]`);const s=p.locator(`#part [data-p=${q}]`);if(await s.count())await s.click()};
   // sections open, no hover help: test-look.js checks those
-  await p.addInitScript(()=>{localStorage.snipBeen=1;localStorage.snipPrefs||='{"fold":false,"trial":false,"tips":false}'});
-  await p.goto('file://'+path.join(__dirname,'ui/index.html'));await p.waitForFunction(()=>document.querySelectorAll('.clip').length===3);
+  await p.addInitScript(()=>{localStorage.snipPrefs||='{"hub":false,"fold":false,"trial":false,"tips":false}'});
+  await p.goto('file://'+path.join(__dirname,'ui/index.html'));await p.waitForFunction(()=>document.querySelectorAll('.clip').length===3&&!document.body.matches('.boot'));
   const wait=ms=>p.waitForTimeout(ms),n=()=>p.locator('.clip').count(),key=k=>p.keyboard.press(k),menu=async i=>{await p.click('#more');await p.click('#'+i)},tool=async t=>{const tab=await p.locator(`#props [data-do=${t}]`).evaluate(e=>e.closest('[data-tab]').dataset.tab);await p.click(`#props nav button:text-is("${tab}")`);await p.click(`#props [data-do=${t}]`)};
   const px=(x,y=.5)=>p.evaluate(([x,y])=>[...cv.getContext('2d').getImageData(x*cv.width,y*cv.height,1,1).data],[x,y]),red=c=>c[0]>180&&c[2]<80,blue=c=>c[2]>180&&c[0]<80,black=c=>c[0]+c[1]+c[2]<30;
   const set=(id,v)=>p.evaluate(([id,v])=>{const e=document.getElementById(id);if(e.type==='checkbox')e.checked=v;else e.value=v;for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))},[id,v]);
-  const down=async go=>{const[dl]=await Promise.all([p.waitForEvent('download'),go()]),o=f(dl.suggestedFilename());await dl.saveAs(o);return o},fresh=async()=>{await menu('fresh');await p.click('#dlgNew [value=go]');await p.waitForFunction(()=>!document.querySelector('.clip'))};
+  const down=async go=>{const[dl]=await Promise.all([p.waitForEvent('download'),go()]),o=f(dl.suggestedFilename());await dl.saveAs(o);return o},fresh=async()=>{await menu('fresh');await p.waitForFunction(()=>!document.querySelector('.clip'))};
   // theme: dark first, remembered
   const bg=()=>p.evaluate(()=>getComputedStyle(document.body).backgroundColor);assert.equal(await bg(),'rgb(39, 39, 39)');await menu('settings');await p.selectOption('#look','light');assert.equal(await bg(),'rgb(220, 220, 222)');await p.selectOption('#look','dark');await key('Escape');
   if(process.env.SHOT)await p.screenshot({path:process.env.SHOT+'dark.png'});
@@ -32,9 +32,9 @@ const {chromium}=require('playwright'),{execFileSync:x,spawnSync}=require('child
   const proj=await down(()=>menu('saveAs'));await fresh();await p.setInputFiles('#projFile',proj);await p.waitForSelector('.clip');await wait(700);await key('Home');await wait(400);assert(red(await px(.5)),'project opens');
   // a hostile project cannot inject markup
   const S={clips:[{id:'a"><img src=x onerror=alert(1)>',type:'text',lane:0},{id:'ok',type:'text',lane:0,dur:2,text:'<img src=x>',color:'"><b>',tin:'constructor'}],lanes:[{id:0,name:'<img src=x>',a:0}],bin:[],off:[],ratio:'16:9'},h=Buffer.from(JSON.stringify({S,media:[]})),len=Buffer.alloc(4);len.writeUInt32LE(h.length);
-  fs.writeFileSync(f('evil.snip'),Buffer.concat([Buffer.from('SNIP1'),len,h]));await p.setInputFiles('#projFile',f('evil.snip'));await p.click('#dlgNew [value=go]');await p.waitForFunction(()=>document.querySelectorAll('.lane').length===1);assert.equal(await n(),1);await p.locator('.clip').click();assert.equal(await p.locator('#time img, #props img').count(),0);assert.equal(await p.inputValue('#p-color'),'#ffffff');
-  await p.setInputFiles('#projFile',f('rb.mp4'));await p.click('#dlgNew [value=go]');await p.waitForFunction(()=>/not a Snip project/.test(toast.textContent));
-  await p.setInputFiles('#projFile',proj);await p.click('#dlgNew [value=go]');await p.waitForFunction(()=>document.querySelectorAll('.lane').length===5&&document.querySelector('.clip'));await wait(900);
+  fs.writeFileSync(f('evil.snip'),Buffer.concat([Buffer.from('SNIP1'),len,h]));await p.setInputFiles('#projFile',f('evil.snip'));await p.waitForFunction(()=>document.querySelectorAll('.lane').length===1);assert.equal(await n(),1);await p.locator('.clip').click();assert.equal(await p.locator('#time img, #props img').count(),0);assert.equal(await p.inputValue('#p-color'),'#ffffff');
+  await p.setInputFiles('#projFile',f('rb.mp4'));await p.waitForFunction(()=>/not a Snip project/.test(toast.textContent));
+  await p.setInputFiles('#projFile',proj);await p.waitForFunction(()=>document.querySelectorAll('.lane').length===5&&document.querySelector('.clip'));await wait(900);
   // reverse: blue first, and the tone moves to the second half
   await p.locator('.clip').click();await tool('reverse');await p.waitForFunction(()=>/reversed/.test(document.querySelector('.clip').textContent),null,{timeout:30000});await wait(700);await key('Home');await wait(500);assert(blue(await px(.5)),'reversed '+await px(.5));
   // freeze adds 2 s, detach moves the sound
@@ -45,7 +45,7 @@ const {chromium}=require('playwright'),{execFileSync:x,spawnSync}=require('child
   assert.deepEqual(JSON.parse(x('ffprobe',['-v','error','-show_entries','stream=codec_name','-of','json',snd])).streams.map(s=>s.codec_name),['aac']);
   const loud=(a,z)=>+spawnSync('ffmpeg',['-i',snd,'-af',`atrim=${a}:${z},volumedetect`,'-f','null','-']).stderr.toString().match(/max_volume: (\S+)/)[1];assert(loud(.1,.8)<-50&&loud(3.2,3.8)>-30,`sound ${loud(.1,.8)} ${loud(3.2,3.8)}`);
   // subtitles in and out, lanes, markers, voice, frame
-  await menu('fresh');await p.click('#dlgNew [value=go]');await p.setInputFiles('#subFile',f('s.srt'));await p.waitForFunction(()=>document.querySelectorAll('.clip').length===2);
+  await menu('fresh');await p.setInputFiles('#subFile',f('s.srt'));await p.waitForFunction(()=>document.querySelectorAll('.clip').length===2);
   await p.click('#export');await p.selectOption('#fmt','srt');const out=fs.readFileSync(await down(()=>p.click('#dlgExport [value=go]')),'utf8');assert.equal(out,'1\n00:00:00,500 --> 00:00:01,250\nHello\nthere\n\n2\n00:00:01,500 --> 00:00:02,000\nBye\n');
   await p.click('#laneV');await p.click('#laneA');assert.equal(await p.locator('.lane').count(),7);await key('m');assert.equal(await p.locator('#ruler b').count(),1);await key('ArrowDown');assert.match(await p.textContent('#clock'),/^0:00\.15/);
   await pane('sound');await p.click('#voice');await wait(900);await p.click('#voice');await p.waitForFunction(()=>document.querySelectorAll('.clip').length===3);

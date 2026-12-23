@@ -1,0 +1,19 @@
+{
+  "app": {
+    "windows": [
+      {
+        "title": "Snip",
+        "width": 1400,
+        "height": 880,
+        "minWidth": 420,
+        "minHeight": 560,
+        "titleBarStyle": "Overlay",
+        "hiddenTitle": true,
+        "dragDropEnabled": false,
+        "visible": false,
+        "backgroundColor": "#0f0f0f",
+        "decorations": false
+      }
+    ]
+  }
+}

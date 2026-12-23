@@ -1,0 +1,31 @@
+// Real-browser check of the project manager, music projects and loop. Run: node test-projects.js
+const {chromium}=require('playwright'),assert=require('assert'),path=require('path'),fs=require('fs'),os=require('os');
+(async()=>{
+  const dir=fs.mkdtempSync(path.join(os.tmpdir(),'snip-')),b=await chromium.launch({args:['--autoplay-policy=no-user-gesture-required']}),cx=await b.newContext({viewport:{width:1400,height:880},acceptDownloads:true}),p=await cx.newPage(),errs=[],wait=ms=>p.waitForTimeout(ms),shot=async n=>process.env.SHOT&&p.screenshot({path:process.env.SHOT+n+'.png'}),url='file://'+path.join(__dirname,'ui/index.html');
+  p.setDefaultTimeout(8000);p.on('pageerror',e=>errs.push(e.message));p.on('console',m=>m.type()==='error'&&errs.push(m.text()));
+  const names=()=>p.locator('.pj b').allTextContents(),clips=()=>p.locator('.clip').count(),hub=async()=>{await p.click('#toHub');await p.waitForSelector('body.athub')},open=async n=>{await p.click(`.pj:has(b:text-is("${n}")) .go`);await wait(400)},more=async(n,what)=>{await p.click(`.pj:has(b:text-is("${n}")) .dots`);await p.click(`#ctx button:text-is("${what}")`);await wait(250)};
+  const db=f=>p.evaluate(f=>new Promise(ok=>{const r=indexedDB.open('snip',1);r.onsuccess=()=>{const t=r.result.transaction(['project','media'],'readwrite');const out={};new Function('t','out',f)(t,out);t.oncomplete=()=>{r.result.close();ok(out)}}}),f);
+  // a project from version 0.1 becomes the first entry, with its song and older versions
+  await p.goto(url);await p.waitForSelector('.pj');await wait(500);await open('Example');assert.equal(await clips(),3);await p.click('.clip.text');await p.keyboard.press('Delete');await wait(300);
+  await db(`const s=t.objectStore('project');s.getAllKeys().onsuccess=e=>{const k=e.target.result.find(k=>/^p/.test(k));s.get(k).onsuccess=e=>{const d=e.target.result;s.clear();s.put(d,'now');s.put(d,'v1700000000000');s.put(JSON.stringify({bpm:93}),'song')}}`);
+  await p.reload();await p.waitForSelector('.pj');assert.deepEqual(await names(),['My project']);const {keys}=await db(`t.objectStore('project').getAllKeys().onsuccess=e=>out.keys=e.target.result`);assert(!keys.includes('now')&&keys.some(k=>/^v\w+-1700000000000$/.test(k))&&keys.some(k=>/^s\w/.test(k)),keys.join());
+  await open('My project');assert.equal(await clips(),2,'nothing lost');
+  // copy a clip into a new vertical project: the file comes along
+  await p.locator('.clip.image').first().click();await p.keyboard.press('Control+c');await hub();await p.click('[data-new=short]');await wait(300);assert.equal(await clips(),0);assert.equal(await p.inputValue('#ratio'),'9:16');assert.equal(await p.inputValue('#pname'),'Short 1');
+  await p.keyboard.press('Control+v');await wait(600);assert.equal(await clips(),1);assert.equal(await p.locator('#media .add').count(),1);
+  await p.fill('#pname','Beach');await p.press('#pname','Enter');await p.keyboard.press('Control+h');await p.waitForSelector('body.athub');assert.deepEqual(await names(),['Beach','My project']);assert.equal(await p.locator('.pj:has(b:text-is("Beach")) img').count(),1,'picture');
+  // music project: opens the maker, keeps its own song, closing leads back here
+  await p.click('[data-new=music]');await p.waitForSelector('#music[open]');assert.equal(await p.textContent('#mName'),'Music 1');await p.click('#mMake');await p.locator('#popMake [data-style]').first().click();await wait(300);await p.keyboard.press('Space');const bpm=await p.inputValue('#mBpm');await shot('proj-music');await p.click('#mClose');await wait(500);await shot('proj-hub');assert(await p.locator('#hub').isVisible());assert.equal(await p.locator('.pj:has(b:text-is("Music 1")) img').count(),1,'song picture');
+  await p.click('[data-new=music]');await p.waitForSelector('#music[open]');assert.equal(await p.locator('#mRack .st [aria-pressed=true]').count(),0,'a second song starts empty');await p.keyboard.press('Escape');await wait(300);
+  await p.reload();await p.waitForSelector('.pj');await open('Music 1');await p.waitForSelector('#music[open]');assert.equal(await p.inputValue('#mBpm'),bpm,'song kept');
+  // the song goes into a video project
+  await p.click('#mAdd');await p.selectOption('#mTo',{label:'Beach'});await p.click('#mGo');await p.waitForSelector('.clip.audio',{timeout:60000});await wait(300);assert.equal(await p.inputValue('#pname'),'Beach');assert.equal(await clips(),2);assert.equal(await p.locator('#music[open]').count(),0);
+  // loop between the marks
+  await p.keyboard.press('Home');await p.keyboard.press('i');for(let i=0;i<20;i++)await p.keyboard.press('ArrowRight');await p.keyboard.press('o');await p.keyboard.press('Home');await p.keyboard.press('l');await p.keyboard.press('Space');await wait(2500);const at=await p.textContent('#clock');await p.keyboard.press('Space');assert(/^0:00/.test(at.trim()),'loops '+at);assert.equal(await p.getAttribute('#loop','aria-pressed'),'true');await shot('proj-edit');
+  // save, delete, open the file again; the other projects keep their media
+  await hub();const[dl]=await Promise.all([p.waitForEvent('download'),more('Music 1','Save project file')]),f=path.join(dir,dl.suggestedFilename());await dl.saveAs(f);assert.equal(path.basename(f),'Music 1.snip');
+  await more('Beach','Duplicate');assert((await names()).includes('Beach copy'));for(const n of['Beach','Music 1','Music 2']){await more(n,'Delete');await p.click('#dlgNew [value=go]');await wait(300)}assert.deepEqual((await names()).sort(),['Beach copy','My project']);
+  await open('Beach copy');assert.equal(await clips(),2);assert.equal(await p.locator('#media .add').count(),2,'media kept');await hub();await more('My project','Rename');await p.keyboard.type('Film');await p.keyboard.press('Enter');await wait(200);assert((await names()).includes('Film'));
+  await p.setInputFiles('#projFile',f);await p.waitForSelector('#music[open]');assert.equal(await p.inputValue('#mBpm'),bpm);await p.click('#mClose');await wait(300);await p.click('[data-only=music]');assert.deepEqual(await names(),['Music 1']);await p.fill('#hubFind','zzz');assert.equal(await p.locator('.pj').count(),0);
+  assert.deepEqual(errs,[]);console.log('ok projects');await b.close();fs.rmSync(dir,{recursive:true})
+})().catch(e=>{console.error(e);process.exit(1)});

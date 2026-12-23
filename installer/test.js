@@ -12,7 +12,10 @@ const shot=async(p,n)=>fs.writeFileSync(n+'.jpg',await p.screenshot({type:'jpeg'
   for(const f of ['snip.exe','uninstall.exe'])assert(fs.existsSync(path.join(dir,f)),f);
   const desktop=x('powershell',['-NoProfile','-Command','[Environment]::GetFolderPath("Desktop")']).toString().trim(),menu=path.join(process.env.APPDATA,'Microsoft/Windows/Start Menu/Programs');
   assert(fs.existsSync(path.join(desktop,'Snip.lnk')),'desktop shortcut');assert(fs.readdirSync(menu,{recursive:true}).some(f=>/Snip\.lnk$/.test(f)),'start menu');
-  await p.click('#go').catch(()=>{});p=await page('Snip video editor',9223);await p.waitForSelector('#dlgHi[open]');await shot(p,'win3');await p.click('#hiGo');
+  await p.click('#go').catch(()=>{});p=await page('Snip video editor',9223);await p.waitForSelector('.pj .go');await shot(p,'win3');
+  // a hidden window has no main window handle
+  assert.equal(x('powershell',['-NoProfile','-Command','(Get-Process snip).MainWindowHandle -ne 0']).toString().trim(),'True','window is shown');assert.equal(await p.locator('body>.win button').count(),3);
+  await p.click('.pj .go');
   // the picture is drawn, and an export works with the codecs Windows has
   await p.waitForSelector('.clip');await p.click('#export');await p.selectOption('#res','720');await p.click('#dlgExport [value=go]');await p.waitForSelector('#dlgDone[open]',{timeout:180000});await wait(1500);await shot(p,'win4');
   console.log('video ready:',await p.evaluate(()=>{const v=document.querySelector('#dlgDone video');return{length:v.duration,width:v.videoWidth,error:v.error?.message,isolated:crossOriginIsolated}}),'after',Math.round((Date.now()-start)/1000),'s');

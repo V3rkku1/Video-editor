@@ -6,7 +6,7 @@
   "build": { "frontendDist": "ui" },
   "app": {
     "withGlobalTauri": true,
-    "windows": [{ "title": "Install Snip", "width": 800, "height": 500, "resizable": false, "maximizable": false, "decorations": false, "center": true, "backgroundColor": "#171717" }],
+    "windows": [{ "title": "Install Snip", "width": 800, "height": 500, "resizable": false, "maximizable": false, "decorations": false, "center": true, "visible": false, "backgroundColor": "#171717" }],
     "security": { "csp": "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; connect-src ipc: http://ipc.localhost" }
   },
   "bundle": { "icon": ["../src-tauri/icons/icon.ico", "../src-tauri/icons/icon.png"] }
