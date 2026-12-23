@@ -61,7 +61,7 @@ jobs:
       - if: runner.os == 'Windows'
         run: gh release upload "$TAG" Snip-Installer.exe
       - run: |
-          find src-tauri/target -path '*bundle*' -type f \( -name '*.dmg' -o -name '*-setup.exe' -o -name '*.deb' -o -name '*.AppImage' -o -name '*.app.tar.gz' -o -name '*.sig' \) -print0 | xargs -0 gh release upload "$TAG"
+          find src-tauri/target -path '*bundle*' -type f ! -name 'linuxdeploy*' \( -name '*.dmg' -o -name '*-setup.exe' -o -name '*.deb' -o -name '*.AppImage' -o -name '*.app.tar.gz' -o -name '*.sig' \) -print0 | xargs -0 gh release upload "$TAG"
   publish:
     needs: app
     runs-on: ubuntu-24.04
