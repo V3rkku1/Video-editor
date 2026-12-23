@@ -2,6 +2,13 @@ name: build
 on:
   push:
     tags: ["v*"]
+    # A build without a release: finds errors early, and its cache makes the next release fast.
+    # Release builds can only read a cache that was made on the default branch
+    branches: [claude/youthful-pascal-47t0c7]
+    paths: [ui/**, src-tauri/**, installer/**, .github/workflows/build.yml]
+concurrency:
+  group: ${{ github.ref }}
+  cancel-in-progress: ${{ !startsWith(github.ref, 'refs/tags/') }}
 permissions:
   contents: write
 defaults:
@@ -13,6 +20,7 @@ env:
   TAG: ${{ github.ref_name }}
 jobs:
   draft:
+    if: startsWith(github.ref, 'refs/tags/')
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
@@ -22,6 +30,7 @@ jobs:
         run: gh release edit "$TAG" --title "Snip $TAG" --notes-file .github/notes.md || gh release create "$TAG" --draft --title "Snip $TAG" --notes-file .github/notes.md
   app:
     needs: draft
+    if: ${{ !cancelled() && needs.draft.result != 'failure' }}
     strategy:
       matrix:
         include:
@@ -38,6 +47,15 @@ jobs:
         run: sudo apt-get update && sudo apt-get install -y libwebkit2gtk-4.1-dev librsvg2-dev libasound2-dev xdg-utils
       - if: runner.os == 'macOS'
         run: rustup target add aarch64-apple-darwin x86_64-apple-darwin
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry
+            src-tauri/target
+          key: ${{ runner.os }}-${{ hashFiles('**/Cargo.lock') }}
+          restore-keys: ${{ runner.os }}-
+      - name: Remove finished files of an older version that came with the cache
+        run: rm -rf src-tauri/target/release/bundle src-tauri/target/*/release/bundle
       - name: Build, with update files when the signing key is set
         run: |
           signed=$([ -n "$TAURI_SIGNING_PRIVATE_KEY" ] && echo true || echo false)
@@ -58,12 +76,14 @@ jobs:
       - if: runner.os == 'Windows'
         name: Install, open, export and remove it for real
         run: npm i --no-save --prefix installer playwright-core@1.56.1 && node installer/test.js Snip-Installer.exe
-      - if: runner.os == 'Windows'
+      - if: runner.os == 'Windows' && startsWith(github.ref, 'refs/tags/')
         run: gh release upload "$TAG" Snip-Installer.exe
-      - run: |
+      - if: startsWith(github.ref, 'refs/tags/')
+        run: |
           find src-tauri/target -path '*bundle*' -type f ! -name 'linuxdeploy*' \( -name '*.dmg' -o -name '*-setup.exe' -o -name '*.deb' -o -name '*.AppImage' -o -name '*.app.tar.gz' -o -name '*.sig' \) -print0 | xargs -0 gh release upload "$TAG"
   publish:
     needs: app
+    if: startsWith(github.ref, 'refs/tags/')
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
