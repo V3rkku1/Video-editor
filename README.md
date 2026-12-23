@@ -10,7 +10,7 @@ A small video editor. Rust desktop app (Tauri) with the editor in `ui/index.html
 
 - Edit: trim, split, multi-select, copy and paste, snapping, markers, extra lanes, undo, autosave, project files
 - Clips: crop, flip, turn, speed with pitch kept, reverse, freeze frame, detach sound, green screen, blend modes
-- Motion: keyframes, twelve transitions, movement presets, motion blur for clips and for motion inside footage
+- Motion: keyframes, eighteen transitions, movement presets, motion blur for clips and for motion inside footage
 - Add: titles with styles and typing, shapes, voice recording, SRT and VTT subtitles
 - Look: colour controls, ready-made looks, glow, grain, glitch and other effects; dark, light or system theme
 - Library with live previews: titles, word-by-word captions, stickers, shapes, progress bar, looks, effects, transitions
@@ -19,10 +19,14 @@ A small video editor. Rust desktop app (Tauri) with the editor in `ui/index.html
 - Sound: volume, fades, bass, treble, left-right, clear voice
 - Edit by text: write out the speech, select words, cut them, and the video follows
 - Remove or blur the background behind people without a green screen; make a wide video vertical with the person kept in view; stabilise shaky video; speed ramps
+- Adjustment layer that grades everything under it; picture in picture with border, corners and shadow; fisheye, water, kaleidoscope, cartoon, comic dots, light leak and tilt blur
+- Split a finished video at its scene changes; line up recordings of the same moment by their sound
+- Titles that move letter by letter, counters and countdowns; guides for thirds and safe area
 - Six templates that build a whole video from your files, and twelve sound effects
 - Colour tables (`.cube`), match the colours of the clip before, red-green-blue scopes; soft masks
 - Put a title behind a person; cut clips to the beat; even out loudness (-16 LUFS); voice effects; record camera or screen
-- Music maker: step rack, piano roll with scales and chords, song view, mixer, 14 drums, 16 instruments and your own sounds, recording from the computer or a MIDI keyboard, ten styles that write a whole song as long as your video, WAV and MIDI files. A song in the video can be opened and changed again
+- Music maker: step rack, piano roll with scales and chords, song view, mixer, 14 drums, 17 instruments (one you shape yourself) and your own sounds, recording from the computer or a MIDI keyboard, thirteen styles that write a whole song as long as your video, WAV and MIDI files. A song in the video can be opened and changed again
+- More music tools: automation lines, arpeggios, three-band EQ, chorus, sample slicing and reversing, chord and bass writer, note tools (strum, chop, join and more), MIDI import, each track as its own WAV, voice recording on top of the song
 - Fast cutting: clips on the main lane stay together, Q and W trim at the playhead, Alt+drag slips the footage, right-click menu, Ctrl+K finds any tool
 - Sound bars that move with the music; export settings for YouTube, TikTok, Instagram and WhatsApp
 - Export: MP4 up to 4K 60 fps, M4A sound, SRT subtitles, PNG frame, whole timeline or a range; wide, vertical, square and portrait
