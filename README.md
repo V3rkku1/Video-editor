@@ -52,7 +52,7 @@ The interface font is [Geist](https://github.com/vercel/geist-font) (SIL Open Fo
 ## Release and updates
 
 1. Once: add the update signing key as the Actions secret `TAURI_SIGNING_PRIVATE_KEY`. Without it, installers still build but contain no updates. Keep a backup: installed apps only accept updates signed with this key.
-2. Set `version` in `src-tauri/tauri.conf.json`, then push the matching tag, such as `v0.2.0`.
+2. Set `version` in `src-tauri/tauri.conf.json`, then push the matching tag, such as `v0.2.0`. Publishing a release with that new tag on GitHub's Releases page does the same.
 
 The app reads `latest.json` from this repository's latest release without signing in, so updates only work while the repository is public. On Linux, only the AppImage updates itself.
 

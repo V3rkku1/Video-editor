@@ -18,7 +18,8 @@ jobs:
       - uses: actions/checkout@v4
       - name: Tag must match the app version, or updates would loop
         run: test "$TAG" = "v$(jq -r .version src-tauri/tauri.conf.json)"
-      - run: gh release create "$TAG" --draft --title "Snip $TAG" --notes-file .github/notes.md
+      - name: Use the release made on the GitHub page, or start a draft
+        run: gh release edit "$TAG" --title "Snip $TAG" --notes-file .github/notes.md || gh release create "$TAG" --draft --title "Snip $TAG" --notes-file .github/notes.md
   app:
     needs: draft
     strategy:
