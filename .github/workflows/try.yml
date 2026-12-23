@@ -13,11 +13,33 @@ jobs:
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
-      - run: npx -y @tauri-apps/cli@2 build --bundles nsis
+      - id: app
+        uses: actions/cache/restore@v4
+        with: { path: src-tauri/target/release/bundle/nsis, key: "app-${{ hashFiles('src-tauri/**', 'ui/**') }}" }
+      - if: steps.app.outputs.cache-hit != 'true'
+        run: npx -y @tauri-apps/cli@2 build --bundles nsis
+      - if: steps.app.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with: { path: src-tauri/target/release/bundle/nsis, key: "app-${{ hashFiles('src-tauri/**', 'ui/**') }}" }
+      - uses: actions/cache/restore@v4
+        with: { path: installer/target, key: "ins-${{ github.sha }}", restore-keys: ins- }
       - run: |
           export SNIP_SETUP="$(cygpath -w "$(ls "$PWD"/src-tauri/target/release/bundle/nsis/*-setup.exe)")"
-          (cd installer && CARGO_TARGET_DIR=../src-tauri/target cargo build --release --locked --features tauri/custom-protocol)
-          cp src-tauri/target/release/snip-installer.exe Snip-Installer.exe; ls -la *.exe
+          (cd installer && cargo build --release --locked --features tauri/custom-protocol)
+          cp installer/target/release/snip-installer.exe Snip-Installer.exe; ls -la *.exe
+      - uses: actions/cache/save@v4
+        with: { path: installer/target, key: "ins-${{ github.sha }}" }
+      - shell: powershell
+        run: |
+          Get-ItemProperty 'HKLM:\SOFTWARE\WOW6432Node\Microsoft\EdgeUpdate\Clients\{F3017226-FE2A-4295-8BDF-00C3A9A7E4C5}' -ErrorAction SilentlyContinue | Select-Object pv
+          $p = Start-Process .\Snip-Installer.exe -PassThru; $null = $p.Handle; Start-Sleep 12
+          "exited: $($p.HasExited) code: $('0x{0:X8}' -f $p.ExitCode) title: $($p.MainWindowTitle)"
+          Get-Process | Where-Object { $_.Name -match 'snip|setup|webview' } | Select-Object Name, MainWindowTitle
+          Get-WinEvent -FilterHashtable @{LogName='Application'; Level=2} -MaxEvents 3 -ErrorAction SilentlyContinue | Format-List TimeCreated, Message
+          Add-Type -AssemblyName System.Windows.Forms, System.Drawing
+          $b = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds; $i = New-Object Drawing.Bitmap $b.Width, $b.Height
+          [Drawing.Graphics]::FromImage($i).CopyFromScreen(0, 0, 0, 0, $i.Size); $i.Save("$PWD\win0.jpg", [Drawing.Imaging.ImageFormat]::Jpeg)
+          Get-Process | Where-Object { $_.Name -match 'snip|setup' } | Stop-Process -Force
       - run: npm i --no-save --prefix installer playwright-core@1.56.1 && node installer/test.js Snip-Installer.exe
       - if: always()
         run: for f in win*.jpg; do echo "BEGIN $f"; base64 -w 4000 "$f"; echo "END $f"; done

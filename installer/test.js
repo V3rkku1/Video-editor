@@ -5,7 +5,7 @@ const env={...process.env,WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS:'--remote-debugg
 const page=async title=>{for(let i=0;i<60;i++){try{const b=await chromium.connectOverCDP('http://127.0.0.1:9222'),p=b.contexts()[0].pages()[0];if(p&&await p.title()===title)return p;await b.close()}catch{}await wait(1000)}throw Error('no window: '+title)};
 const shot=async(p,n)=>fs.writeFileSync(n+'.jpg',await p.screenshot({type:'jpeg',quality:60}));
 (async()=>{
-  const start=Date.now(),run=spawn(path.resolve(process.argv[2]),{env,stdio:'inherit'});
+  const start=Date.now(),run=spawn(path.resolve(process.argv[2]),{env,stdio:'inherit'});run.on('exit',c=>console.log('installer closed with',c));
   let p=await page('Install Snip');await p.waitForFunction(()=>dir.textContent.includes('Snip'));await shot(p,'win1');
   await p.click('#go');await p.waitForFunction(()=>title.textContent!=='Installing',null,{timeout:120000});await shot(p,'win2');assert.equal(await p.textContent('#title'),'Snip is ready',await p.textContent('#text'));
   for(const f of ['snip.exe','uninstall.exe'])assert(fs.existsSync(path.join(dir,f)),f);
