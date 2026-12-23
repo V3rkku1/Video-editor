@@ -80,14 +80,15 @@ jobs:
         run: gh release upload "$TAG" Snip-Installer.exe
       - if: startsWith(github.ref, 'refs/tags/')
         run: |
-          find src-tauri/target -path '*bundle*' -type f ! -name 'linuxdeploy*' \( -name '*.dmg' -o -name '*-setup.exe' -o -name '*.deb' -o -name '*.AppImage' -o -name '*.app.tar.gz' -o -name '*.sig' \) -print0 | xargs -0 gh release upload "$TAG"
+          find src-tauri/target -path '*bundle*' -type f ! -name 'linuxdeploy*' \( -name '*.dmg' -o -name '*-setup.exe' -o -name '*.deb' -o -name '*.AppImage' -o -name '*.app.tar.gz' -o -name '*.sig' \) -print0 | xargs -0 gh release upload "$TAG" --clobber
   publish:
     needs: app
-    if: startsWith(github.ref, 'refs/tags/')
+    # Also when GitHub has no free Mac: latest.js stops it if Windows or Linux is missing. Re-running the failed job adds the Mac later
+    if: ${{ !cancelled() && needs.app.result != 'skipped' && startsWith(github.ref, 'refs/tags/') }}
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
       - run: |
           mkdir sig && (gh release download "$TAG" --pattern '*.sig' --dir sig || true)
-          if [ -n "$(ls sig)" ]; then node .github/latest.js "$TAG" sig > latest.json && gh release upload "$TAG" latest.json; fi
+          if [ -n "$(ls sig)" ]; then node .github/latest.js "$TAG" sig > latest.json && gh release upload "$TAG" latest.json --clobber; fi
           gh release edit "$TAG" --draft=false --latest
