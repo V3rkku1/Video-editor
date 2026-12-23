@@ -1,0 +1,23 @@
+name: try
+on:
+  push:
+    branches: ["claude/youthful-pascal-47t0c7"]
+    paths: [".github/workflows/try.yml"]
+permissions:
+  contents: read
+defaults:
+  run:
+    shell: bash
+jobs:
+  win:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: npx -y @tauri-apps/cli@2 build --bundles nsis
+      - run: |
+          export SNIP_SETUP="$(cygpath -w "$(ls "$PWD"/src-tauri/target/release/bundle/nsis/*-setup.exe)")"
+          (cd installer && CARGO_TARGET_DIR=../src-tauri/target cargo build --release --locked --features tauri/custom-protocol)
+          cp src-tauri/target/release/snip-installer.exe Snip-Installer.exe; ls -la *.exe
+      - run: npm i --no-save --prefix installer playwright-core@1.56.1 && node installer/test.js Snip-Installer.exe
+      - if: always()
+        run: for f in win*.jpg; do echo "BEGIN $f"; base64 -w 4000 "$f"; echo "END $f"; done

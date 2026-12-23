@@ -1,4 +1,7 @@
 node_modules
 src-tauri/target
 src-tauri/gen
+installer/target
+installer/gen
 *.key
+installer/ui/geist.woff2

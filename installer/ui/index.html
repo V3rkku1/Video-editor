@@ -1,0 +1,44 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><title>Install Snip</title>
+<style>
+@font-face{font-family:Geist;src:url(geist.woff2);font-weight:100 900}
+*{box-sizing:border-box}
+body{margin:0;height:100vh;overflow:hidden;background:#171717;color:#ededed;font:14px/1.45 Geist,system-ui;user-select:none;cursor:default;color-scheme:dark}
+main{position:absolute;inset:0 auto 0 0;width:336px;padding:34px 0 34px 36px;display:flex;flex-direction:column}
+.brand{display:flex;align-items:center;gap:10px;font-weight:650;font-size:17px}.brand svg{width:26px}
+h1{font-size:30px;line-height:1.12;letter-spacing:-.025em;font-weight:650;margin:44px 0 10px;text-wrap:balance}
+p{margin:0;color:#a3a3a3;text-wrap:pretty}
+.set{margin-top:24px;display:grid;grid-template-columns:minmax(0,1fr);gap:4px}
+.set>*{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:36px}
+#dir{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;direction:rtl;text-align:left;color:#a3a3a3}
+button{font:inherit;color:inherit;border:0;border-radius:7px;background:#2b2b2b;padding:6px 12px}button:hover{background:#363636}
+button:focus-visible,input:focus-visible{outline:2px solid #ff6a3d;outline-offset:2px}
+.go{background:#ededed;color:#171717;font-weight:600;height:42px;margin-top:auto}.go:hover{background:#fff}
+input{appearance:none;width:32px;height:18px;border-radius:9px;background:#3a3a3a;margin:0;padding:2px}input::before{content:"";display:block;width:14px;height:14px;border-radius:50%;background:#a3a3a3;transition:translate .15s}input:checked{background:#ededed}input:checked::before{translate:14px;background:#171717}
+figure{position:absolute;margin:0;left:400px;top:70px;width:680px;border-radius:12px;overflow:hidden;box-shadow:0 24px 70px #000b,0 0 0 1px #333}figure img{display:block;width:100%}
+#close{position:absolute;top:10px;right:10px;z-index:2;width:34px;height:30px;padding:0;background:none;font-size:19px;color:#a3a3a3}#close:hover{background:#2b2b2b;color:#fff}
+#bar{height:3px;border-radius:2px;background:#333;overflow:hidden;margin-top:28px}#bar::after{content:"";display:block;width:35%;height:100%;border-radius:2px;background:#ff6a3d;animation:run 1.3s ease-in-out infinite}
+@keyframes run{from{translate:-100%}to{translate:290%}}
+@media(prefers-reduced-motion:reduce){#bar::after{animation:none;width:100%;opacity:.6}input::before{transition:none}}
+[hidden]{display:none!important}
+</style>
+<body data-tauri-drag-region>
+<button id="close" aria-label="Close">×</button>
+<main data-tauri-drag-region>
+<div class="brand"><svg viewBox="0 0 20 20" aria-hidden="true"><rect x="1" y="5.5" width="7" height="9" rx="1.6" fill="currentColor"/><rect x="12" y="5.5" width="7" height="9" rx="1.6" fill="currentColor" opacity=".45"/><rect x="9.2" y="1.5" width="1.6" height="17" rx=".8" fill="#ff6a3d"/></svg>Snip</div>
+<h1 id="title">Install Snip</h1><p id="text" role="status">A video editor with every tool included. No account and nothing to pay.</p>
+<div class="set" id="set"><div><span id="dir"></span><button id="pick">Change</button></div><label>Desktop shortcut<input type="checkbox" id="desk" checked></label></div>
+<div id="bar" hidden></div>
+<button class="go" id="go" autofocus>Install</button>
+</main>
+<figure data-tauri-drag-region><img src="snip.jpg" alt="" draggable="false"></figure>
+<script>
+const $=i=>document.getElementById(i),call=self.__TAURI__.core.invoke;let dir,ready=false;
+const show=d=>{dir=d;$('dir').textContent='\u200e'+d;$('dir').title=d};call('folder').then(show);
+$('pick').onclick=async()=>{const d=await call('browse');if(d)show(d)};
+$('close').onclick=()=>call('quit');
+$('go').onclick=async()=>{if(ready)return call('launch').catch(e=>$('text').textContent=e);
+  const busy=on=>{$('set').hidden=$('go').hidden=$('close').hidden=on;$('bar').hidden=!on};busy(true);$('title').textContent='Installing';$('text').textContent='This takes a few seconds.';
+  try{await call('install',{dir,desktop:$('desk').checked});busy(false);$('set').hidden=true;ready=true;$('title').textContent='Snip is ready';$('text').textContent='You also find it in the Start menu.';$('go').textContent='Open Snip';$('go').focus()}
+  catch(e){busy(false);$('title').textContent='That did not work';$('text').textContent=e;$('go').textContent='Try again'}};
+onkeydown=e=>e.key==='Escape'&&!$('close').hidden&&call('quit');oncontextmenu=e=>e.preventDefault();
+</script>

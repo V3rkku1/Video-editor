@@ -2,7 +2,7 @@
 
 A small video editor. Rust desktop app (Tauri) with the editor in `ui/index.html`. No account, no watermark, no paid features. Files stay on your computer.
 
-**Get the app:** download the `.dmg` (Mac), `-setup.exe` (Windows), `.deb` or `.AppImage` (Linux) from Releases. Pushing a `v*` tag builds and publishes them. The builds are not code-signed, so macOS and Windows warn on first launch.
+**Get the app:** download `Snip-Installer.exe` (Windows), the `.dmg` (Mac), `.deb` or `.AppImage` (Linux) from Releases. Pushing a `v*` tag builds and publishes them. The builds are not code-signed, so macOS and Windows warn on first launch.
 
 **Try it without the app:** open `ui/index.html` in Chrome or Edge.
 
@@ -13,6 +13,8 @@ A small video editor. Rust desktop app (Tauri) with the editor in `ui/index.html
 - Motion: keyframes, eighteen transitions, movement presets, motion blur for clips and for motion inside footage
 - Add: titles with styles and typing, shapes, voice recording, SRT and VTT subtitles
 - Look: colour controls, ready-made looks, glow, grain, glitch and other effects; dark, light or system theme
+- Point at a look, effect, transition, title or kill effect to see it on your own picture before you add it; every tool explains itself when you point at it
+- Settings page: colours, help, defaults, storage; rarely used controls stay folded until you need them
 - Library with live previews: titles, word-by-word captions, stickers, shapes, progress bar, looks, effects, transitions
 - Automatic subtitles in about 100 languages, made on your device. The speech model (77 or 249 MB) downloads once from Hugging Face; the bigger one is for the desktop app only; your video is never sent anywhere
 - Smart tools: cut out silence, mark beats, remove noise, dip music under speech, blur or pixelate an area, follow a moving object, smooth slow motion, automatic colour, split screen
@@ -54,12 +56,15 @@ The interface font is [Geist](https://github.com/vercel/geist-font) (SIL Open Fo
 
 The app reads `latest.json` from this repository's latest release without signing in, so updates only work while the repository is public. On Linux, only the AppImage updates itself.
 
+`installer/` is the Windows installer window. It carries the standard `-setup.exe` and runs it silently, so removing Snip and updates work the usual way. The release run installs, opens, exports and removes the app on Windows before it publishes.
+
 ## Develop
 
     npx @tauri-apps/cli@2 dev      # run the app (Linux needs libwebkit2gtk-4.1-dev)
     npx @tauri-apps/cli@2 build    # installers
     cd src-tauri && cargo test     # file writer
     node test.js                   # preview and export, needs playwright and ffmpeg
+    node test-look.js              # first start, help, trying things out, settings
     node test-tools.js             # editing tools, needs the same
     node test-studio.js            # the bigger tools; downloads two pictures once; add part names to run only those
     node test-speech.js            # automatic subtitles, downloads the speech model once

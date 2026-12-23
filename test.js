@@ -10,6 +10,8 @@ const {chromium}=require('playwright'),{execFileSync:x,spawnSync}=require('child
   const b=await chromium.launch({args:['--autoplay-policy=no-user-gesture-required']}),p=await (await b.newContext({viewport:{width:1440,height:900},acceptDownloads:true})).newPage(),errs=[];
   p.on('pageerror',e=>errs.push(e.message));p.on('console',m=>m.type()==='error'&&errs.push(m.text()));
   const clips=()=>p.locator('.clip').count(),px=(x,y)=>p.evaluate(([x,y])=>{const c=document.getElementById('cv');return[...c.getContext('2d').getImageData(x*c.width,y*c.height,1,1).data]},[x,y]);
+  // sections open, no hover help: test-look.js checks those
+  await p.addInitScript(()=>{localStorage.snipBeen=1;localStorage.snipPrefs||='{"fold":false,"trial":false,"tips":false}'});
   await p.goto('file://'+path.join(__dirname,'ui/index.html'));
   await p.waitForFunction(()=>document.querySelectorAll('.clip').length===3);
   if(process.env.SHOT)await p.screenshot({path:process.env.SHOT+'1.png'});

@@ -11,9 +11,12 @@ const get=(url,name)=>{const f=path.join(C,name);if(!fs.existsSync(f)){fs.mkdirS
   const rev=fs.readFileSync(path.join(__dirname,'ui/speech.js'),'utf8').match(/base:\{rev:'(\w+)'/)[1];
   const srv=http.createServer((q,s)=>{const u=q.url,m=u.match(/^\/models\/base\/([\w.]+?)(?:\.(\d)\.bin)?$/);let b;try{if(m){asked++;b=fs.readFileSync(get(`onnx-community/whisper-base_timestamped/resolve/${rev}/${m[2]?'onnx/':''}${m[1]}`,m[1]));if(m[2])b=b.subarray(m[2]*30e6,(+m[2]+1)*30e6)}else b=fs.readFileSync(path.join(__dirname,'ui',path.normalize(u)))}catch{s.statusCode=404;return s.end()}s.setHeader('content-type',type[path.extname(u)]||'application/octet-stream');s.setHeader('cross-origin-opener-policy','same-origin');s.setHeader('cross-origin-embedder-policy','require-corp');s.end(b)}).listen(0);await new Promise(r=>srv.once('listening',r));
   const b=await chromium.launch(),p=await(await b.newContext({viewport:{width:1440,height:900},acceptDownloads:true})).newPage();p.on('pageerror',e=>errs.push(e.message));p.on('console',m=>m.type()==='error'&&errs.push(m.text()));
+  const pane=async q=>{await p.click(`#rail [data-p=${{shapes:'titles',words:'titles',effects:'looks',trans:'looks'}[q]||q}]`);const s=p.locator(`#part [data-p=${q}]`);if(await s.count())await s.click()};
+  // sections open, no hover help: test-look.js checks those
+  await p.addInitScript(()=>{localStorage.snipBeen=1;localStorage.snipPrefs||='{"fold":false,"trial":false,"tips":false}'});
   await p.goto(`http://localhost:${srv.address().port}/index.html`);await p.waitForFunction(()=>document.querySelectorAll('.clip').length===3);
   await p.click('#more');await p.click('#fresh');await p.click('#dlgNew [value=go]');await p.waitForFunction(()=>!document.querySelector('.clip'));
-  await p.click('#rail [data-p=titles]');await p.click('#auto');assert((await p.textContent('#toast')).includes('Add a video'));
+  await pane('titles');await p.click('#auto');assert((await p.textContent('#toast')).includes('Add a video'));
   await p.setInputFiles('#file',f('talk.mp4'));await p.waitForSelector('.clip.video');
   const go=async style=>{await p.click('#auto');await p.selectOption('#subStyle',style);await p.click('#dlgSubs [value=go]')},subs=()=>p.locator('.clip.text').evaluateAll(l=>l.map(e=>({text:e.textContent,at:parseFloat(e.style.left)/parseFloat(document.querySelector('.clip.video').style.width)*42})));
   // cancel leaves the timeline alone
@@ -27,5 +30,5 @@ const get=(url,name)=>{const f=path.join(C,name);if(!fs.existsSync(f)){fs.mkdirS
   // one undo removes them all; the style can be changed for all at once
   await p.keyboard.press('Control+z');assert.equal((await subs()).length,0);await p.keyboard.press('Control+Shift+z');assert.equal((await subs()).length,l.length);
   await p.locator('.clip.text').nth(1).click();await p.locator('.clip.text').nth(0).click({modifiers:['Shift']});assert((await p.textContent('#props')).includes('2 clips selected'));await p.locator('#p-text').fill('Corrected');assert.equal((await subs()).filter(c=>c.text==='Corrected').length,1,'only one text changes');
-  assert.deepEqual(errs,[]);await p.click('#rail [data-p=words]');assert(await p.locator('#script span').count()>5,'words in Edit by text');console.log('ok speech',l.length,all.slice(0,60));await b.close();srv.close();fs.rmSync(d,{recursive:true})
+  assert.deepEqual(errs,[]);await pane('words');assert(await p.locator('#script span').count()>5,'words in Edit by text');console.log('ok speech',l.length,all.slice(0,60));await b.close();srv.close();fs.rmSync(d,{recursive:true})
 })().catch(e=>{console.error(e);process.exit(1)});
