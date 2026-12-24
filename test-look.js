@@ -23,5 +23,14 @@ const {chromium}=require('playwright'),assert=require('assert'),path=require('pa
   // settings page
   await p.click('#more');await p.click('#settings');await wait(300);await shot('look-set');await p.fill('#setFind','picture length');assert.equal(await p.locator('.set:visible').count(),1);await p.fill('#p-photo','7');await p.press('#p-photo','Tab');await p.fill('#setFind','');await p.click('[data-c="#3d9bff"]');await p.click('#setX');
   await wait(300);await p.reload();await p.waitForSelector('.pj');const kept=await p.evaluate(()=>[JSON.parse(localStorage.snipPrefs).photo,getComputedStyle(document.documentElement).getPropertyValue('--sel').trim()]);assert.deepEqual(kept,[7,'#3d9bff']);
+  // layout: row height, swapped panels, dragged and reset width, own colour, icons only; all kept, and Reset puts them back
+  const enter=async()=>{await p.click('.pj .go');await p.waitForSelector('.clip.image')};await enter();const box=s=>p.locator(s).first().boundingBox(),near=(a,b,m)=>assert(Math.abs(a-b)<3,`${m}: ${a}, not ${b}`),open=async()=>{await p.evaluate(()=>document.getElementById('settings').click());await wait(100)};
+  const w0=(await box('#bin')).width,pull=async(s,d)=>{const g=await box(s);await p.mouse.move(g.x+3,g.y+100);await p.mouse.down();await p.mouse.move(g.x+3+d,g.y+100,{steps:4});await p.mouse.up()};
+  await pull('#binGrip',60);near((await box('#bin')).width,w0+60,'wider');await p.dblclick('#binGrip');near((await box('#bin')).width,w0,'width reset');
+  await open();await p.selectOption('#p-rows','72');await p.check('#p-flip');await p.uncheck('#p-labels');await p.fill('#ownAccent','#00ccaa');await p.click('#setX');
+  assert.deepEqual([(await box('.lane')).height,(await box('.clip')).height,await p.evaluate(()=>document.querySelector('.clip.image canvas').height)],[72,72,72]);assert((await box('#bin')).x>(await box('#props')).x,'swapped');
+  await pull('#binGrip',-60);near((await box('#bin')).width,w0+60,'wider when swapped');await shot('look-layout');
+  await wait(300);await p.reload();await enter();near((await box('#bin')).width,w0+60,'width kept');assert((await box('#bin')).x>(await box('#props')).x);assert.equal(await p.evaluate(()=>getComputedStyle(document.documentElement).getPropertyValue('--sel').trim()),'#00ccaa');
+  await open();const h0=(await box('header')).height;await p.selectOption('#p-space','roomy');assert((await box('header')).height>h0,'roomy');await p.click('#setReset');await p.click('#setX');near((await box('#bin')).width,w0,'all reset');near((await box('.lane')).height,36,'rows reset');assert((await box('#bin')).x<(await box('#props')).x);
   assert.deepEqual(errs,[]);console.log('ok look');await b.close()
 })().catch(e=>{console.error(e);process.exit(1)});
