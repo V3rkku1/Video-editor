@@ -26,7 +26,7 @@ A small video editor. Rust desktop app (Tauri) with the editor in `ui/index.html
 - Adjustment layer that grades everything under it; picture in picture with border, corners and shadow; fisheye, water, kaleidoscope, cartoon, comic dots, light leak and tilt blur
 - Split a finished video at its scene changes; line up recordings of the same moment by their sound
 - Titles that move letter by letter, counters and countdowns; guides for thirds and safe area
-- Six templates that build a whole video from your files, and twelve sound effects
+- Six templates that build a whole video from your files with your music under it, and twelve sound effects
 - Colour tables (`.cube`), match the colours of the clip before, red-green-blue scopes; soft masks
 - Put a title behind a person; cut clips to the beat; even out loudness (-16 LUFS); voice effects; record camera or screen
 - Music maker laid out like FL Studio: browser, channel rack, playlist, piano roll and mixer (F5, F6, F7, F9, Alt+F8), with scales and chords, 27 drums and 41 instruments (one of each you shape yourself) and your own sounds, recording from the computer or a MIDI keyboard, eighteen styles that write a whole song as long as your video, WAV and MIDI files. A song in the video can be opened and changed again
