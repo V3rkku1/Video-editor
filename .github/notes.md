@@ -2,12 +2,10 @@
 
 The file that ends in `-setup.exe` is the plain Windows setup that updates use.
 
-**New in 0.5.0**
+**New in 0.6.0**
 
-- Edit on the picture: double-click a title to write in it, resize from any corner, turn with the round handle
-- Edit on the timeline: drag a clip's volume and fades, drag a box to select many clips, add transitions with the button between clips
-- Animate colour and effects; titles with two colours, glow, and letter and line gaps
-- Export that fits in 10, 25 or 50 MB, and sound as WAV
-- Music maker: playlist sound clips, live playing, mixer groups, effect chains, slide notes, tempo changes, time signatures, singing to notes, song splitting
-- Works in small windows and on phone-size screens
-- Fixed: messages in the music window were hidden, and the Part menu in Export did nothing
+- Compact layout: smaller panels and buttons, and a bigger picture. Prefer the old look? Settings > Look and layout > Spacing: Roomy, Timeline rows: Large
+- Make it yours: any accent colour, timeline row height, side panels swapped, library names on or off. Drag the edge of a side panel to change its width
+- Smoother playing with many effects: the picture gets lighter only when the computer cannot keep up. A stopped picture and the export are always full quality. Choose it yourself in Settings > Editing > Picture while playing
+- Big projects: the timeline draws much faster and undo uses far less memory. Very big projects keep fewer undo steps, but at least 10
+- Fixed: clicking the colour scope could deselect the clip
