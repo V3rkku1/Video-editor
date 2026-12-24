@@ -38,7 +38,12 @@ A small video editor. Rust desktop app (Tauri) with the editor in `ui/index.html
 - Groups in the mixer that share volume and effects, slide notes, left-right and fine pitch for each note, triplets, 18 chord types, 19 scales, cut groups, one instrument that brings another along, pump that follows any instrument, stereo width, filter wobble, three kinds of drive, room size and echo time
 - Loops: fit a loop to the tempo of the song at the same pitch, take the tempo from a loop, turn singing or humming into notes
 - Playlist: names for the parts of a song, insert or remove a bar, mute or split a pattern, ready shapes for automation lines
-- Not there, compared with FL Studio: other time signatures than 4/4, tempo changes inside a song, sound clips straight in the playlist, live performance mode, splitting a finished song into its instruments, free effect chains, and Image-Line's own plug-ins and sound library
+- Eight time signatures from 3/4 to 12/8, and a tempo line that changes the speed inside a song
+- Sound clips straight in the playlist: move, trim, cut, fade, set the volume, zoom in; drop a file on the bar where it should start
+- Live: start and stop patterns on the beat with the mouse or the keys 1 to 9, then keep what you played as the song
+- Effect chain for every instrument and group: up to ten of 21 effects in any order, each with its own mix
+- Split a finished song into voice, drums, bass and the rest, on your device. The model (79 MB, Deezer's Spleeter) downloads once from Hugging Face; songs up to 10 minutes
+- Not there, compared with FL Studio: a time signature that changes inside a song, more than one VST3 effect for each instrument, and Image-Line's own plug-ins and sound library
 - One colour at a time: change the hue, strength or brightness of only the reds, only the blues and so on
 - Colour nodes: up to 20 sets of colour settings, one after another or side by side, each for the whole picture or one area
 - Remove an object: fill it from the edges, or with the empty background found from many moments (still camera)
