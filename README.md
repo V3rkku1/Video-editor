@@ -2,7 +2,7 @@
 
 A small video editor. Rust desktop app (Tauri) with the editor in `ui/index.html`. No account, no watermark, no paid features. Files stay on your computer.
 
-**Get the app:** download `Snip-Installer.exe` (Windows), the `.dmg` (Mac), `.deb` or `.AppImage` (Linux) from Releases. Pushing a `v*` tag builds and publishes them. The builds are not code-signed, so macOS and Windows warn on first launch.
+**Get the app:** download `Snip-Installer.exe` (Windows) from Releases. Pushing a `v*` tag builds and publishes it. It is not code-signed, so Windows warns on first launch. There are no ready Mac or Linux builds; build those yourself, see Develop.
 
 **Try it without the app:** open `ui/index.html` in Chrome or Edge.
 
@@ -71,7 +71,7 @@ The interface font is [Geist](https://github.com/vercel/geist-font) (SIL Open Fo
 1. Once: add the update signing key as the Actions secret `TAURI_SIGNING_PRIVATE_KEY`. Without it, installers still build but contain no updates. Keep a backup: installed apps only accept updates signed with this key.
 2. Set `version` in `src-tauri/tauri.conf.json`, then push the matching tag, such as `v0.2.0`. Publishing a release with that new tag on GitHub's Releases page does the same.
 
-The app reads `latest.json` from this repository's latest release without signing in, so updates only work while the repository is public. On Linux, only the AppImage updates itself.
+The app reads `latest.json` from this repository's latest release without signing in, so updates only work while the repository is public.
 
 `installer/` is the Windows installer window. It carries the standard `-setup.exe` and runs it silently, so removing Snip and updates work the usual way. The release run installs, opens, exports and removes the app on Windows before it publishes.
 

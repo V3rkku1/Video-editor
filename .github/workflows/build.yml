@@ -31,22 +31,12 @@ jobs:
   app:
     needs: draft
     if: ${{ !cancelled() && needs.draft.result != 'failure' }}
-    strategy:
-      matrix:
-        include:
-          - { os: macos-latest, args: "--target universal-apple-darwin --bundles app,dmg" }
-          - { os: windows-latest, args: "--bundles nsis" }
-          - { os: ubuntu-24.04, args: "--bundles deb,appimage" }
-    runs-on: ${{ matrix.os }}
+    runs-on: windows-latest
     env:
       TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
       TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ""
     steps:
       - uses: actions/checkout@v4
-      - if: runner.os == 'Linux'
-        run: sudo apt-get update && sudo apt-get install -y libwebkit2gtk-4.1-dev librsvg2-dev libasound2-dev xdg-utils
-      - if: runner.os == 'macOS'
-        run: rustup target add aarch64-apple-darwin x86_64-apple-darwin
       - uses: actions/cache@v4
         with:
           path: |
@@ -60,31 +50,24 @@ jobs:
         run: |
           signed=$([ -n "$TAURI_SIGNING_PRIVATE_KEY" ] && echo true || echo false)
           echo "{\"bundle\":{\"createUpdaterArtifacts\":$signed}}" > updater.json
-          npx -y @tauri-apps/cli@2 build ${{ matrix.args }} --config updater.json
-      - if: runner.os == 'Windows'
-        name: Our own installer window around the setup file
+          npx -y @tauri-apps/cli@2 build --bundles nsis --config updater.json
+      - name: Our own installer window around the setup file
         run: |
           export SNIP_SETUP="$(cygpath -w "$(ls "$PWD"/src-tauri/target/release/bundle/nsis/*-setup.exe)")"
           (cd installer && CARGO_TARGET_DIR=../src-tauri/target cargo build --release --locked --features tauri/custom-protocol)
           cp src-tauri/target/release/snip-installer.exe Snip-Installer.exe
-      - if: runner.os == 'Windows'
-        name: Let the test look into both windows
+      - name: Let the test look into both windows
         shell: powershell
         run: |
           $k = 'HKLM:\SOFTWARE\Policies\Microsoft\Edge\WebView2\AdditionalBrowserArguments'; New-Item $k -Force | Out-Null
           Set-ItemProperty $k 'Snip-Installer.exe' '--remote-debugging-port=9222'; Set-ItemProperty $k 'snip.exe' '--remote-debugging-port=9223'
-      - if: runner.os == 'Windows'
-        name: Install, open, export and remove it for real
+      - name: Install, open, export and remove it for real
         run: npm i --no-save --prefix installer playwright-core@1.56.1 && node installer/test.js Snip-Installer.exe
-      - if: runner.os == 'Windows' && startsWith(github.ref, 'refs/tags/')
-        run: gh release upload "$TAG" Snip-Installer.exe
       - if: startsWith(github.ref, 'refs/tags/')
-        run: |
-          find src-tauri/target -path '*bundle*' -type f ! -name 'linuxdeploy*' \( -name '*.dmg' -o -name '*-setup.exe' -o -name '*.deb' -o -name '*.AppImage' -o -name '*.app.tar.gz' -o -name '*.sig' \) -print0 | xargs -0 gh release upload "$TAG" --clobber
+        run: gh release upload "$TAG" Snip-Installer.exe src-tauri/target/release/bundle/nsis/*-setup.exe* --clobber
   publish:
     needs: app
-    # Also when GitHub has no free Mac: latest.js stops it if Windows or Linux is missing. Re-running the failed job adds the Mac later
-    if: ${{ !cancelled() && needs.app.result != 'skipped' && startsWith(github.ref, 'refs/tags/') }}
+    if: startsWith(github.ref, 'refs/tags/')
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
