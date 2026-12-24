@@ -27,7 +27,7 @@ const {chromium}=require('playwright'),{execFileSync:x,spawnSync}=require('child
   // green screen on the overlay lane
   await p.setInputFiles('#file',f('green.webm'));await p.waitForFunction(()=>document.querySelectorAll('.m').length===2);
   await p.locator('.add').nth(1).dragTo(p.locator('.lane').nth(1),{targetPosition:{x:2,y:20}});
-  await p.click('#home');await p.keyboard.press('Shift+ArrowRight');await p.waitForTimeout(700);
+  await p.click('#home');await p.keyboard.press('Shift+ArrowRight');await p.waitForFunction(()=>{const c=document.getElementById('cv'),d=c.getContext('2d').getImageData(.05*c.width,.5*c.height,1,1).data;return d[1]>170&&d[0]<60},null,{timeout:8000}).catch(()=>{});
   let c=await px(.05,.5);assert(c[1]>170&&c[0]<60&&c[2]<60,'green shown '+c);
   await p.click('#props nav button:text-is("Colour")');await p.check('#p-key');await p.waitForTimeout(400);
   c=await px(.05,.5);assert(!(c[1]>170&&c[0]<60&&c[2]<60),'green removed '+c);c=await px(.5,.5);assert(c[0]>180&&c[1]<80,'red kept '+c);
