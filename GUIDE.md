@@ -20,6 +20,8 @@ A small video editor. Rust desktop app (Tauri) with the editor in `ui/index.html
 - Library with live previews: titles, word-by-word captions, stickers, shapes, progress bar, looks, effects, transitions
 - Automatic subtitles in about 100 languages, made on your device. The speech model (77 or 249 MB) downloads once from Hugging Face; the bigger one is for the desktop app only; your video is never sent anywhere
 - On the timeline by hand: drag the line on a clip for its volume and the dots for its fades, drag a box to select many clips, lines show when something snaps or sits in the middle
+- Between two clips, a button for adding or changing the transition
+- On the picture by hand: double-click a title to write in it, resize from any corner, turn with the round handle
 - Smart tools: cut out silence, mark beats, remove noise, dip music under speech, blur or pixelate an area, follow a moving object, smooth slow motion, automatic colour, split screen
 - Sound: volume, fades, bass, middle, treble, left-right, clear voice, mains hum removal, softer S sounds, ten voice effects
 - Edit by text: write out the speech, select words, cut them, and the video follows
