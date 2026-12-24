@@ -4,7 +4,7 @@ on:
     tags: ["v*"]
     # A build without a release: finds errors early, and its cache makes the next release fast.
     # Release builds can only read a cache that was made on the default branch
-    branches: [claude/youthful-pascal-47t0c7]
+    branches: [main]
     paths: [ui/**, src-tauri/**, installer/**, .github/workflows/build.yml]
 concurrency:
   group: ${{ github.ref }}
