@@ -25,7 +25,7 @@ A small video editor. Rust desktop app (Tauri) with the editor in `ui/index.html
 - Remove or blur the background behind people without a green screen; make a wide video vertical with the person kept in view; stabilise shaky video; speed ramps
 - Adjustment layer that grades everything under it; picture in picture with border, corners and shadow; fisheye, water, kaleidoscope, cartoon, comic dots, light leak and tilt blur
 - Split a finished video at its scene changes; line up recordings of the same moment by their sound
-- Titles that move letter by letter, counters and countdowns; guides for thirds and safe area
+- Titles that move letter by letter, counters and countdowns; guides for thirds, and for the parts of a tall video that TikTok, Reels and Shorts cover
 - Six templates that build a whole video from your files with your music under it, and twelve sound effects
 - Colour tables (`.cube`), match the colours of the clip before, red-green-blue scopes; soft masks
 - Put a title behind a person; cut clips to the beat; even out loudness (-16 LUFS); voice effects; record camera or screen
