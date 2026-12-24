@@ -32,5 +32,10 @@ const {chromium}=require('playwright'),assert=require('assert'),path=require('pa
   await pull('#binGrip',-60);near((await box('#bin')).width,w0+60,'wider when swapped');await shot('look-layout');
   await wait(300);await p.reload();await enter();near((await box('#bin')).width,w0+60,'width kept');assert((await box('#bin')).x>(await box('#props')).x);assert.equal(await p.evaluate(()=>getComputedStyle(document.documentElement).getPropertyValue('--sel').trim()),'#00ccaa');
   await open();const h0=(await box('header')).height;await p.selectOption('#p-space','roomy');assert((await box('header')).height>h0,'roomy');await p.click('#setReset');await p.click('#setX');near((await box('#bin')).width,w0,'all reset');near((await box('.lane')).height,36,'rows reset');assert((await box('#bin')).x<(await box('#props')).x);
+  // lighter picture while playing: half when asked, by itself when too slow, never with Full; always the same size on screen and full again when stopped
+  const high=()=>p.evaluate(()=>cv.height),pref=async v=>{await open();await p.selectOption('#p-preview',v);await p.click('#setX')},tap=i=>p.evaluate(i=>document.getElementById(i).click(),i),play=async()=>{await tap('home');await tap('play')},stop=async()=>{await tap('play');await wait(300)};
+  await p.click('#home');await wait(200);const still=await sum(),wide=(await box('#cv')).width;await pref('half');await play();assert.equal(await high(),360,'half');near((await box('#cv')).width,wide,'same on screen');await stop();assert.equal(await high(),720);await p.click('#home');await wait(300);assert.equal(await sum(),still,'full when stopped');
+  await p.click('.clip.image');await p.click('#rail [data-p=looks]');await p.click('#part [data-p=effects]');await p.click('[data-fx=lens]');
+  await pref('full');await play();await wait(2500);assert.equal(await high(),720,'full stays');await stop();await pref('auto');await play();await p.waitForFunction(()=>cv.height<720,null,{timeout:20000});await stop();assert.equal(await high(),720);
   assert.deepEqual(errs,[]);console.log('ok look');await b.close()
 })().catch(e=>{console.error(e);process.exit(1)});

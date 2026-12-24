@@ -16,7 +16,7 @@ A small video editor. Rust desktop app (Tauri) with the editor in `ui/index.html
 - Add: titles with styles and typing, shapes, voice recording, SRT and VTT subtitles
 - Look: colour controls, 20 ready-made looks and 46 effects in six groups (light, blur, bend, art, old and broken, clean up), among them light rays, lens flare, lens blur, swirl, painting, pencil sketch, old film, smooth skin, noise and haze removal; dark, light or system theme
 - Point at a look, effect, transition, title or kill effect to see it on your own picture before you add it; every tool explains itself when you point at it
-- Settings page: theme, any accent colour, compact or roomy spacing, timeline row height, side panels swapped or resized by dragging, library names on or off, help, defaults, storage; rarely used controls stay folded until you need them
+- Settings page: theme, any accent colour, compact or roomy spacing, timeline row height, side panels swapped or resized by dragging, library names on or off, picture quality while playing (automatic, full, half), help, defaults, storage; rarely used controls stay folded until you need them
 - Library with live previews: titles, word-by-word captions, stickers, shapes, progress bar, looks, effects, transitions
 - Automatic subtitles in about 100 languages, made on your device. The speech model (77 or 249 MB) downloads once from Hugging Face; the bigger one is for the desktop app only; your video is never sent anywhere
 - On the timeline by hand: drag the line on a clip for its volume and the dots for its fades, drag a box to select many clips, lines show when something snaps or sits in the middle
