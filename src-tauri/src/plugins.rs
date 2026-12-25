@@ -164,6 +164,26 @@ mod side {
         live: Option<Arc<Mutex<Plugin>>>,
         // The one that renders the song, with the settings it was given
         render: Option<(Plugin, Vec<u8>)>,
+        /// The knob that was moved last in the window
+        moved: Option<u32>,
+    }
+
+    /// A knob that follows a line while the song renders: points of second and value, and the value it had last
+    struct Ride {
+        knob: u32,
+        line: Vec<(f64, f64)>,
+        now: f64,
+    }
+
+    impl Ride {
+        fn at(&self, second: f64) -> f64 {
+            let i = self.line.partition_point(|p| p.0 <= second);
+            match (i.checked_sub(1).map(|i| self.line[i]), self.line.get(i)) {
+                (Some(a), Some(b)) => a.1 + (b.1 - a.1) * (second - a.0) / (b.0 - a.0),
+                (Some(p), None) | (None, Some(&p)) => p.1,
+                (None, None) => 0.0,
+            }
+        }
     }
 
     struct Job {
@@ -174,6 +194,7 @@ mod side {
         quiet: usize,
         next: usize,
         events: Vec<(usize, MidiEvent)>,
+        rides: Vec<Ride>,
         /// What an effect works on: 32-bit floats, left and right in turn
         sound: Vec<u8>,
         /// Frames an effect answers late. They are cut off, or the track would drag behind the song
@@ -286,7 +307,10 @@ mod side {
         }
         // An ending note comes before one that starts at the same moment, or the new one would be cut off
         events.sort_by_key(|(at, e)| (*at, matches!(e, MidiEvent::NoteOn { .. })));
-        Ok(Job { n, id: id.into(), at: 0, frames: frame(num(&q["len"])), quiet: 0, next: 0, events, sound: sound.into(), late: if slot.effect { late } else { 0 }, out: vec![] })
+        let line = |l: &Value| -> Vec<(f64, f64)> { l.as_array().into_iter().flatten().map(|p| (num(&p[0]), num(&p[1]).min(1.0))).collect() };
+        let ride = |x: &Value| Some(Ride { knob: u32::try_from(x[0].as_u64()?).ok()?, line: line(&x[1]), now: -1.0 });
+        let rides = q["auto"].as_array().into_iter().flatten().filter_map(ride).filter(|r| !r.line.is_empty()).collect();
+        Ok(Job { n, id: id.into(), at: 0, frames: frame(num(&q["len"])), quiet: 0, next: 0, events, rides, sound: sound.into(), late: if slot.effect { late } else { 0 }, out: vec![] })
     }
 
     /// Renders for a few milliseconds, so the windows keep moving. True when it is done
@@ -298,6 +322,14 @@ mod side {
             while let Some((at, e)) = job.events.get(job.next).filter(|(at, _)| *at < job.at + BLOCK) {
                 plugin.send_midi_event_at(*e, at.saturating_sub(job.at) as i32).map_err(|e| e.to_string())?;
                 job.next += 1;
+            }
+            // Once per block, which is every 11 ms. A knob this version of the plugin does not have is left out
+            for r in &mut job.rides {
+                let v = r.at(job.at as f64 / RATE);
+                if (v - r.now).abs() > 1e-5 {
+                    let _ = plugin.set_parameter_at(r.knob, v, 0);
+                    r.now = v;
+                }
             }
             b.clear();
             for (i, two) in job.sound.chunks_exact(8).skip(job.at).take(BLOCK).enumerate() {
@@ -396,8 +428,13 @@ mod side {
                 };
                 if !matches!(done, Ok(false)) {
                     let job = jobs.pop_front().unwrap();
-                    if done.is_err() {
-                        slots.get_mut(&job.id).map(|s| s.render = None);
+                    if let Some(s) = slots.get_mut(&job.id) {
+                        // The lines moved its knobs: the next round loads the settings again, or a new plugin when there are none
+                        if done.is_err() || !job.rides.is_empty() && s.settings.is_empty() {
+                            s.render = None;
+                        } else if let Some((_, had)) = s.render.as_mut().filter(|_| !job.rides.is_empty()) {
+                            had.clear();
+                        }
                     }
                     say(job.n, done.map(|_| job.out));
                 }
@@ -412,6 +449,7 @@ mod side {
                 if let Some(p) = &s.live {
                     if let Ok(mut p) = p.try_lock() {
                         p.service_run_loop();
+                        s.moved = p.take_parameter_edits().last().map(|e| e.id).or(s.moved);
                     }
                 }
             }
@@ -452,7 +490,7 @@ mod side {
             "load" => {
                 let name = q["name"].as_str().unwrap_or_default().to_string();
                 let open = slots.remove(&id).is_some_and(|s| s.window.is_some());
-                let mut s = Slot { name, effect: q["effect"] == true, settings: settings.to_vec(), window: None, sound: None, live: None, render: None };
+                let mut s = Slot { name, effect: q["effect"] == true, settings: settings.to_vec(), window: None, sound: None, live: None, render: None, moved: None };
                 let live = s.live()?;
                 if open {
                     s.window = Some(show(live)?);
@@ -471,6 +509,15 @@ mod side {
                         }
                     }
                     "show" => s.window = Some(show(s.live()?)?),
+                    // The knobs a line can move, as [number, name, value], and the one that was moved last
+                    "knobs" => {
+                        let live = s.live()?;
+                        let all = live.lock().unwrap_or_else(|p| p.into_inner()).get_parameters().map_err(|e| e.to_string())?;
+                        // Many plugins hide a knob for every MIDI controller in here, thousands of them
+                        const HIDDEN: u32 = 1 << 4;
+                        let list: Vec<_> = all.iter().filter(|k| k.can_automate && !k.is_read_only && k.flags & HIDDEN == 0 && !k.name.trim().is_empty()).take(4000).map(|k| (k.id, k.name.trim(), k.value)).collect();
+                        return Ok(Some(json!({ "moved": s.moved, "list": list }).to_string().into_bytes()));
+                    }
                     // First byte: is the window open. Then the settings
                     "state" => {
                         s.refresh();
@@ -529,6 +576,28 @@ fn plays_a_real_plugin() {
     assert!(one.len() >= 96000 * 2 && top(&one[..95000]) < 0.001, "silent before the note");
     assert!(top(&one[96000..]) > 0.01, "sounds after it");
     assert!(top(&render(json!([]))) < 0.001, "nothing left over");
+    // A knob that follows a line changes the sound, and the next round starts from the saved settings again
+    let knobs: Value = serde_json::from_slice(&ask(json!({"do":"knobs","id":"a"}), &[]).unwrap()).unwrap();
+    assert!(knobs["moved"].is_null());
+    let ride = |auto: Value| -> Vec<f32> {
+        let b = ask(json!({"do":"render","id":"a","bpm":120,"len":2,"notes":[[0.0, 1.8, 57, 0.9]],"auto":auto}), &[]).unwrap();
+        b.chunks_exact(4).map(|c| f32::from_le_bytes(c.try_into().unwrap())).collect()
+    };
+    // Peaks of the first and the second half, since some plugins sound a little different every time
+    let halves = |s: Vec<f32>| [top(&s[..88000]), top(&s[96000..180000])];
+    let near = |a: f32, b: f32| (a - b).abs() < 0.3 * b;
+    let still = halves(ride(json!([])));
+    let list = knobs["list"].as_array().unwrap();
+    let moves = list.iter().take(12).any(|k| {
+        let now = k[2].as_f64().unwrap();
+        [0.0, 1.0].iter().any(|to| {
+            let [a, b] = halves(ride(json!([[k[0], [[0.0, now], [0.95, now], [1.0, to]]]])));
+            near(a, still[0]) && !near(b, still[1])
+        })
+    });
+    assert!(moves, "no knob does anything: {knobs}");
+    let after = halves(ride(json!([])));
+    assert!(near(after[0], still[0]) && near(after[1], still[1]), "the settings are back: {after:?} {still:?}");
     let state = ask(json!({"do":"state","id":"a"}), &[]).unwrap();
     assert!(state[0] == 0 && state.len() > 1);
     ask(json!({"do":"load","id":"b","name":name}), &state[1..]).unwrap();
