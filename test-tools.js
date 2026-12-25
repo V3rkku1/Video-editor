@@ -33,7 +33,7 @@ const {chromium}=require('playwright'),{execFileSync:x,spawnSync}=require('child
   // a hostile project cannot inject markup
   const S={clips:[{id:'a"><img src=x onerror=alert(1)>',type:'text',lane:0},{id:'ok',type:'text',lane:0,dur:2,text:'<img src=x>',color:'"><b>',tin:'constructor'}],lanes:[{id:0,name:'<img src=x>',a:0}],bin:[],off:[],ratio:'16:9'},h=Buffer.from(JSON.stringify({S,media:[]})),len=Buffer.alloc(4);len.writeUInt32LE(h.length);
   fs.writeFileSync(f('evil.snip'),Buffer.concat([Buffer.from('SNIP1'),len,h]));await p.setInputFiles('#projFile',f('evil.snip'));await p.waitForFunction(()=>document.querySelectorAll('.lane').length===1);assert.equal(await n(),1);await p.locator('.clip').click();assert.equal(await p.locator('#time img, #props img').count(),0);assert.equal(await p.inputValue('#p-color'),'#ffffff');
-  await p.setInputFiles('#projFile',f('rb.mp4'));await p.waitForFunction(()=>/not a Snip project/.test(toast.textContent));
+  await p.setInputFiles('#projFile',f('rb.mp4'));await p.waitForFunction(()=>/not a Snip project/.test(document.getElementById('toast').textContent));
   await p.setInputFiles('#projFile',proj);await p.waitForFunction(()=>document.querySelectorAll('.lane').length===5&&document.querySelector('.clip'));await wait(900);
   // reverse: blue first, and the tone moves to the second half
   await p.locator('.clip').click();await tool('reverse');await p.waitForFunction(()=>/reversed/.test(document.querySelector('.clip').textContent),null,{timeout:30000});await wait(700);await key('Home');await wait(500);assert(blue(await px(.5)),'reversed '+await px(.5));

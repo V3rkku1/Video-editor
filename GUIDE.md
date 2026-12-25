@@ -8,6 +8,17 @@ A small video editor. Rust desktop app (Tauri) with the editor in `ui/index.html
 
 **Features**
 
+- Laid out like DaVinci Resolve, in Snip's own colours: seven pages at the bottom (Media, Cut, Edit, Effects, Colour, Sound, Export; Shift+2 to Shift+8). Each page shows only the panels its job needs and remembers which side panels you closed
+- Media page: look at a file on its own, mark the part you need (I and O), put files in folders, write notes, mark good takes, search and sort
+- Source viewer beside the timeline: insert (F9), overwrite (F10), replace (F11), on top (F12), at the end (Shift+F12), swap in (Shift+F10) and fit to fill (Shift+F11). F shows the frame under the playhead in it
+- Several timelines in one project, as tabs. Many clips can be made into one clip that you open again with a double-click, and a timeline can be a clip in another one
+- Trim (T): the clips after it follow, a cut moves without moving anything else, a clip shows other footage, or slides with Alt. Blade (B) and select (A). J, K and L play backwards, stop and play, faster with each press
+- Tracks: names, lock, solo, on and off, order, a colour for each clip. Markers with a note and a colour, and an index of all clips and markers
+- Colour page: node graph with small pictures, all clips in a row, four wheels with light, curves (also hue, strength and brightness over the hue), red-green-blue mixer, scopes. A node works on the whole picture, a circle, rectangle, straight edge, drawn shape or person, and on one colour picked from the picture; shapes follow an object. Stills keep colours for other clips and compare them with a line you drag. Colours are saved as a `.cube` table
+- Effects page: everything that happens to a clip, step by step from left to right. Particles: snow, rain, confetti, sparks, bubbles, dust
+- Sound page: a mixer with three-band EQ, gate, compressor, pan and volume for each track, a main limiter, and loudness in LUFS
+- Export page: a queue of jobs with their own settings, every clip as its own file, timecode on the picture, a choice of codec, and an edit list (EDL) for other editors
+- Not there, compared with DaVinci Resolve: camera RAW, Dolby Vision, OpenFX plug-ins, control panels, 3D compositing, colour in more than 8 bits, the colour warper, automation of track volume, shared project databases, FCPXML files, and shortcuts you set yourself
 - Project manager: all your projects with a picture, search, rename, duplicate, delete, save as a file. A new project is a video, a short vertical video, a game montage or music
 - Music projects open the music maker straight away; the finished song goes into any video project. Copied clips can be pasted into another project
 - Edit: trim, split, multi-select, select everything after a clip, copy and paste, snapping, markers (also as YouTube chapters), extra lanes, undo, autosave, project files
@@ -16,7 +27,7 @@ A small video editor. Rust desktop app (Tauri) with the editor in `ui/index.html
 - Add: titles with styles and typing, shapes, voice recording, SRT and VTT subtitles
 - Look: colour controls, 20 ready-made looks and 46 effects in six groups (light, blur, bend, art, old and broken, clean up), among them light rays, lens flare, lens blur, swirl, painting, pencil sketch, old film, smooth skin, noise and haze removal; dark, light or system theme
 - Point at a look, effect, transition, title or kill effect to see it on your own picture before you add it; every tool explains itself when you point at it
-- Settings page: theme, any accent colour, compact or roomy spacing, timeline row height, side panels swapped or resized by dragging, library names on or off, picture quality while playing (automatic, full, half), help, defaults, storage; rarely used controls stay folded until you need them
+- Settings page: theme, any accent colour, compact or roomy spacing, timeline row height, side panels swapped or resized by dragging, names on the buttons on or off, picture quality while playing (automatic, full, half), help, defaults, storage; rarely used controls stay folded until you need them
 - Library with live previews: titles, word-by-word captions, stickers, shapes, progress bar, looks, effects, transitions
 - Automatic subtitles in about 100 languages, made on your device. The speech model (77 or 249 MB) downloads once from Hugging Face; the bigger one is for the desktop app only; your video is never sent anywhere
 - On the timeline by hand: drag the line on a clip for its volume and the dots for its fades, drag a box to select many clips, lines show when something snaps or sits in the middle
@@ -61,24 +72,24 @@ A small video editor. Rust desktop app (Tauri) with the editor in `ui/index.html
 - Title styles: two colours, glow, letter and line gaps, outline colour and width
 - Export that fits in 10, 25 or 50 MB, and sound as WAV
 - HDR export (10-bit HLG, VP9) with brighter lights
-- Edit together: two people in one project at the same time, connected directly by a code, no account
+- Edit together: two people in one project at the same time, connected directly by a code, no account. Both see the same open timeline
 - Scopes with four views: colours, brightness, colour circle, histogram
 - A blurred copy of the clip in the empty bars at the sides
 - Colour wheels and curves, more blend modes, masks drawn by hand, show the original
 - Speed curve and keyframe easing you set yourself; group clips, turn clips off; own fonts and saved style presets
 - Gaming montage: finds your kills in CS2 and Valorant by the outline in the kill feed (other games: by loud moments), cuts to them, adds a kill effect or slow motion to all of them at once
-- Timeline at 30 or 60 frames a second; clips that turn in 3D
+- Timeline at 24, 25, 30, 50 or 60 frames a second; clips that turn in 3D
 - Cut between two to four cameras while the video plays
 - Compressor and sound level meter; earlier versions of the project to go back to
 - Fast cutting: clips on the main lane stay together, Q and W trim at the playhead, Alt+drag slips the footage, right-click menu, Ctrl+K finds any tool
 - Sound bars that move with the music; export settings for YouTube, TikTok, Instagram and WhatsApp
-- Export: MP4 up to 4K 60 fps, several shapes in one go, GIF, M4A sound, SRT subtitles, PNG frame, whole timeline or a range; wide, vertical, square and portrait
+- Export: MP4 up to 4K 60 fps, several shapes in one go, GIF, M4A sound, SRT subtitles, PNG frame, whole timeline or a range; wide, vertical, square, portrait, 4:3 and 21:9
 
 **AI helper (optional, off until you set it up):** finds the best moments, translates and corrects subtitles, writes a title and description. Use your own Claude API key (Anthropic charges your account) or [Ollama](https://ollama.com) on your own computer for free. Only the text of the speech and subtitles is sent, never video or sound. The key is stored unencrypted on your device and never goes into a project file.
 
 **Limits:** on Windows the finished file is written to disk while it exports. Where the system cannot do that (Linux, older macOS) it is held in memory, so very long 4K exports can fail there. MP4 uses H.264 when the system can encode it, otherwise HEVC, AV1 or VP9.
 
-`ui/music.js` is the music maker. It builds every sound itself, so songs contain no samples from others. `src-tauri/src/plugins.rs` runs VST3 plug-ins in a second process, so a crash there cannot close Snip. `ui/ai.js` is the AI helper and `ui/gif.js` writes GIFs.
+`ui/pages.js` holds the pages, timelines, tracks and mixer, source viewer, trim modes, node graph and export queue. `ui/music.js` is the music maker. It builds every sound itself, so songs contain no samples from others. `src-tauri/src/plugins.rs` runs VST3 plug-ins in a second process, so a crash there cannot close Snip. `ui/ai.js` is the AI helper and `ui/gif.js` writes GIFs.
 
 The interface font is [Geist](https://github.com/vercel/geist-font) (SIL Open Font License).
 

@@ -10,13 +10,16 @@ To try it without installing, open `ui/index.html` in Chrome or Edge.
 
 ## What it does
 
-- **Edit**: trim, split, speed, crop, keyframes, transitions, multicam
-- **Look**: colour tools, ready-made looks, effects, green screen, background removal
+Laid out like DaVinci Resolve: pages for media, cutting, editing, effects, colour, sound and export.
+
+- **Edit**: trim, split, speed, crop, keyframes, transitions, multicam, several timelines, source viewer
+- **Look**: colour nodes, wheels, curves and scopes, ready-made looks, effects, green screen, background removal
 - **Text**: titles, captions, and automatic subtitles in about 100 languages, made on your device
 - **Smart tools**: cut silence, follow objects, stabilise, edit by text
 - **Game montage**: finds your kills in CS2 and Valorant and cuts to them
 - **Music maker**: piano roll, mixer, 43 instruments, VST3 plug-ins
-- **Export**: MP4 up to 4K 60 fps, GIF, sound, subtitles, with settings for YouTube, TikTok and Instagram
+- **Sound**: a mixer for the tracks, loudness meter, noise removal
+- **Export**: a queue, MP4 up to 4K 60 fps, GIF, sound, subtitles, with settings for YouTube, TikTok and Instagram
 
 The AI helper is optional and off until you set it up. It sends only text, never video or sound.
 

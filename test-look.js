@@ -7,7 +7,7 @@ const {chromium}=require('playwright'),assert=require('assert'),path=require('pa
   await p.goto('file://'+path.join(__dirname,'ui/index.html'));await p.waitForSelector('body.athub .pj');await wait(300);await shot('look-hub');
   assert.equal(await p.locator('#find').isVisible(),false);await p.click('.pj .go');assert.equal(await clips(),3,'the example opens');assert.equal(await p.locator('#hub').isVisible(),false);
   // every button in the library is explained
-  assert.deepEqual(await p.evaluate(()=>[...document.querySelectorAll('.pane button:not(.add,.rm,[data-emoji],[data-game]),#rail button,#menu button')].filter(b=>!HELP[b.id]&&!['p','do','hit','look','fx','tr','title','temp','shape'].some(k=>HELP[k+':'+b.dataset[k]])&&!b.dataset.sfx&&!b.closest('.m,#presets')).map(b=>b.textContent||b.id)),[],'no help for');
+  assert.deepEqual(await p.evaluate(()=>[...document.querySelectorAll('.pane button:not(.add,.rm,[data-emoji],[data-game]),#rail button,#menu button')].filter(b=>!HELP[b.id]&&!['p','do','hit','look','fx','tr','title','temp','shape','part'].some(k=>HELP[k+':'+b.dataset[k]])&&!b.dataset.sfx&&!b.closest('.m,#presets')).map(b=>b.textContent||b.id)),[],'no help for');
   await p.click('.clip.image, .clip.video');await p.click('#rail [data-p=looks]');await wait(300);const before=await sum();
   // pointing at a look shows it, leaving takes it away, nothing is added to undo
   const undo=await p.locator('#undo').isDisabled();await p.hover('[data-look=Mono]');await wait(700);assert(await p.locator('#trying').isVisible(),'trying');assert.notEqual(await sum(),before);assert((await tip()).includes('Black and white'));await shot('look-try');

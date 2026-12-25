@@ -36,7 +36,7 @@ const {chromium}=require('playwright'),{execFileSync:x,spawnSync}=require('child
   await p.waitForTimeout(300);await p.reload();await p.waitForFunction(()=>document.querySelectorAll('.clip').length===2);
   await p.waitForTimeout(1000);
   const save=async()=>{await p.click('#export');await p.selectOption('#res','720');await p.click('#dlgExport [value=go]');
-    await p.waitForFunction(()=>document.querySelector('#dlgDone[open]')||/failed/.test(toast.textContent),null,{timeout:90000});assert.equal(await p.locator('#dlgDone[open]').count(),1,await p.textContent('#toast'));
+    await p.waitForFunction(()=>document.querySelector('#dlgDone[open]')||/failed/.test(document.getElementById('toast').textContent),null,{timeout:90000});assert.equal(await p.locator('#dlgDone[open]').count(),1,await p.textContent('#toast'));
     const [dl]=await Promise.all([p.waitForEvent('download'),p.click('#save')]);assert.equal(dl.suggestedFilename(),'my-video.mp4');const o=f(`out${n++}.mp4`);await dl.saveAs(o);await p.click('#dlgDone form button');return o};let n=0;
   const probe=o=>JSON.parse(x('ffprobe',['-v','error','-count_frames','-show_entries','stream=codec_name,width,height,nb_read_frames,duration','-of','json',o])).streams;
   const stat=(o,k)=>+spawnSync('ffmpeg',['-i',o,'-af','atrim=0.5:1.5,astats=metadata=0','-f','null','-']).stderr.toString().match(new RegExp(k+': (\\S+)'))[1];

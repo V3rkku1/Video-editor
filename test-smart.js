@@ -27,7 +27,7 @@ const {chromium}=require('playwright'),{execFileSync:x,spawnSync}=require('child
   await fresh('hiss.wav');const raw=f('hiss.wav');await p.locator('.clip').click();await tool('noise');await says('Noise removed');const clean=await save('m4a');const hiss=[loud(raw,.2,.8),loud(clean,.2,.8)],tone=[loud(raw,1.2,1.8),loud(clean,1.2,1.8)];assert(hiss[1]<hiss[0]-12&&Math.abs(tone[0]-tone[1])<2,`noise ${hiss} tone ${tone}`);
   // music dips under speech and comes back
   await fresh('music.wav');await p.setInputFiles('#file',f('talk.wav'));await p.waitForFunction(()=>document.querySelectorAll('.m').length===2);await wait(500);await p.locator('.add').nth(1).dragTo(p.locator('.lane').nth(3),{targetPosition:{x:2,y:20}});await p.locator('.lane').nth(4).locator('.clip').click();await tool('duck');await says('dips');
-  await p.click('#heads button:nth-child(4)');const mus=await save('m4a');assert(loud(mus,.4,.8)<loud(mus,5,5.8)-10,`duck ${loud(mus,.4,.8)} ${loud(mus,5,5.8)}`);
+  await p.click('#heads .hd:nth-of-type(4) [data-h=off]');const mus=await save('m4a');assert(loud(mus,.4,.8)<loud(mus,5,5.8)-10,`duck ${loud(mus,.4,.8)} ${loud(mus,5,5.8)}`);
   // hide an area and follow the box: it stays covered to the end
   await fresh('box.mp4');await key('Home');await pane('shapes');await p.click('#cover');await set('p-sw','0.16');await set('p-hgt','0.28');await set('p-x',String(80/640-.5));await tool('track');await says('follows');
   const keys=await p.locator('.clip em').evaluateAll(l=>l.length);assert(keys>30,'keys '+keys);
