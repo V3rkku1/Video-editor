@@ -4,7 +4,7 @@ const {chromium}=require('playwright'),assert=require('assert'),path=require('pa
   const b=await chromium.launch(),p=await(await b.newContext({viewport:{width:1400,height:880}})).newPage(),errs=[],wait=ms=>p.waitForTimeout(ms),shot=async n=>process.env.SHOT&&p.screenshot({path:process.env.SHOT+n+'.png'});
   p.setDefaultTimeout(8000);p.on('pageerror',e=>errs.push(e.message));p.on('console',m=>m.type()==='error'&&errs.push(m.text()));
   const sum=()=>p.evaluate(()=>{const d=cv.getContext('2d').getImageData(0,0,cv.width,cv.height).data;let h=0;for(let i=0;i<d.length;i+=4)h=(h*31+d[i]+d[i+1]*3+d[i+2]*7)|0;return h}),clips=()=>p.locator('.clip').count(),tip=()=>p.locator('#tip:popover-open').textContent({timeout:4000});
-  await p.goto('file://'+path.join(__dirname,'ui/index.html'));await p.waitForSelector('body.athub .pj');await wait(300);await shot('look-hub');
+  await p.goto('file://'+path.join(__dirname,'ui/index.html'));await p.waitForSelector('body.athub .pj');await wait(300);await shot('look-hub');await p.evaluate(()=>setLevel('full'));
   assert.equal(await p.locator('#find').isVisible(),false);await p.click('.pj .go');assert.equal(await clips(),3,'the example opens');assert.equal(await p.locator('#hub').isVisible(),false);
   // every button in the library is explained
   assert.deepEqual(await p.evaluate(()=>[...document.querySelectorAll('.pane button:not(.add,.rm,[data-emoji],[data-game]),#rail button,#menu button')].filter(b=>!HELP[b.id]&&!['p','do','hit','look','fx','tr','title','temp','shape','part'].some(k=>HELP[k+':'+b.dataset[k]])&&!b.dataset.sfx&&!b.closest('.m,#presets')).map(b=>b.textContent||b.id)),[],'no help for');

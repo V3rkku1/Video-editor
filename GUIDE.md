@@ -8,7 +8,8 @@ A small video editor. Rust desktop app (Tauri) with the editor in `ui/index.html
 
 **Features**
 
-- Laid out like DaVinci Resolve, in Snip's own colours: seven pages at the bottom (Media, Cut, Edit, Effects, Colour, Sound, Export; Shift+2 to Shift+8). Each page shows only the panels its job needs and remembers which side panels you closed
+- Two versions in one app, with a switch at the top (on a phone under File, Settings). **Simple** shows only what an easy edit needs: add media, split, delete, text, sound, looks and transitions, size, crop, speed, volume, basic colour, templates, game montage, export. The music maker is the same in both. **Advanced** shows everything below. Projects are the same in both and nothing is lost when you switch. New users start in Simple
+- Advanced is laid out like DaVinci Resolve, in Snip's own colours: seven pages at the bottom (Media, Cut, Edit, Effects, Colour, Sound, Export; Shift+2 to Shift+8). Each page shows only the panels its job needs and remembers which side panels you closed
 - Media page: look at a file on its own, mark the part you need (I and O), put files in folders, write notes, mark good takes, search and sort
 - Source viewer beside the timeline: insert (F9), overwrite (F10), replace (F11), on top (F12), at the end (Shift+F12), swap in (Shift+F10) and fit to fill (Shift+F11). F shows the frame under the playhead in it
 - Several timelines in one project, as tabs. Many clips can be made into one clip that you open again with a double-click, and a timeline can be a clip in another one
