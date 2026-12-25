@@ -10,7 +10,7 @@ To try it without installing, open `ui/index.html` in Chrome or Edge.
 
 ## What it does
 
-Two versions in one app. **Simple** has only what an easy edit needs. **Advanced** has everything below, laid out like DaVinci Resolve: pages for media, cutting, editing, effects, colour, sound and export. Switch at the top at any time; your project stays the same.
+Two versions in one app. **Simple** has only what an easy edit needs. **Advanced** has everything below, laid out like DaVinci Resolve: pages for media, cutting, editing, effects, colour, sound and export. Switch at the top at any time; your project stays the same. The music maker has both versions too: in Simple you pick a style and get a whole song.
 
 - **Edit**: trim, split, speed, crop, keyframes, transitions, multicam, several timelines, source viewer
 - **Look**: colour nodes, wheels, curves and scopes, ready-made looks, effects, green screen, background removal
